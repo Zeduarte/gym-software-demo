@@ -548,11 +548,11 @@ function newsImage(post) {
     return source ? '<img src="' + e(source) + '" alt="' + e(post.alt || "") + '" width="764" height="509" loading="lazy">' : "";
 }
 
-function newsCards(ctx, editor = false) {
+function newsCards(ctx, editor = false, carousel = false) {
     const posts = ctx.local("news").filter((post) => editor || post.status === "Publicado")
         .sort((a, b) => (b.published ?? "").localeCompare(a.published ?? ""));
     if (!posts.length) return empty("Ainda não há novidades publicadas nesta unidade.");
-    return '<div class="news-grid">' + posts.map((post) =>
+    const cards = posts.map((post) =>
         '<article class="panel news-card">' + newsImage(post) +
         '<div class="news-copy"><div class="inline">' + badge(post.category) +
         (editor ? badge(post.status) : "") +
@@ -561,7 +561,12 @@ function newsCards(ctx, editor = false) {
         (editor ? '<div class="actions">' + button("Editar", "news-edit", post.id) +
             (post.status === "Publicado" ? button("Retirar da app", "news-visibility", post.id) :
                 button("Publicar", "news-visibility", post.id, "quiet")) + '</div>' : "") + '</div></article>'
-    ).join("") + '</div>';
+    ).join("");
+    if (!carousel) return '<div class="news-grid">' + cards + '</div>';
+    return '<div class="news-carousel"><div class="news-grid news-rail" id="app-news-rail" data-news-rail aria-label="Publicações" tabindex="0">' +
+        cards + '</div>' + (posts.length > 1 ? '<div class="news-controls"><button type="button" class="button secondary" data-action="news-step" data-id="-1" aria-controls="app-news-rail" aria-label="Novidade anterior" disabled>‹</button>' +
+        '<span class="news-position" data-news-position aria-live="polite">1 de ' + posts.length + '</span>' +
+        '<button type="button" class="button secondary" data-action="news-step" data-id="1" aria-controls="app-news-rail" aria-label="Novidade seguinte">›</button></div>' : '') + '</div>';
 }
 
 function news(ctx) {
@@ -589,15 +594,55 @@ export function allowedMobileRoute(role, route) {
     return (professionalNav[role] ?? memberNav).some(([target]) => target === route);
 }
 
+function appShortcuts(items) {
+    return '<nav class="app-shortcuts" aria-label="Atalhos">' + items.map(([route, label, symbol]) =>
+        '<a href="#' + e(route) + '"><span class="shortcut-icon">' + icon(symbol, 21) +
+        '</span><strong>' + e(label) + '</strong>' + icon("right", 14) + '</a>').join("") + '</nav>';
+}
+
+function memberWeek(ctx) {
+    const id = ctx.member?.id;
+    const complete = ctx.state.workoutSessions.filter((session) => session.member === id && session.completed);
+    const end = new Date([demoDay, ...complete.map((session) => session.date)].sort().at(-1) + "T12:00:00");
+    const days = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(end);
+        date.setDate(end.getDate() - 6 + index);
+        const key = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        return { date: key, count: complete.filter((session) => session.date === key).length };
+    });
+    const total = days.reduce((sum, day) => sum + day.count, 0);
+    const goal = ctx.state.weeklyGoals?.[id] ?? 3;
+    const target = badge(total >= goal ? "Meta atingida" : "Meta: " + goal + " treinos");
+    const meterValue = Math.min(1, total / goal);
+    const bars = days.map((day) => '<li aria-label="' + e(formatDate(day.date) + ": " + day.count + " treinos") +
+        '"><span class="week-day-bar' + (day.count ? ' is-active' : '') + '" aria-hidden="true"></span><small>' +
+        e(formatDate(day.date, { weekday: "short" }).replace(/[.-]/g, "")) + '</small></li>').join("");
+    return '<section class="panel app-week"><header class="panel-head"><div><h2>Ritmo de treino</h2><p>' + e(formatDate(days[0].date)) + ' a ' +
+        e(formatDate(days.at(-1).date)) + '</p></div>' + button("Editar meta", "app-goal", "", "secondary") +
+        '</header><div class="week-summary"><strong>' + total + '<small> / ' + goal + '</small></strong>' + target +
+        '</div><div class="week-progress" role="progressbar" aria-label="Meta de treinos" aria-valuenow="' +
+        Math.min(total, goal) + '" aria-valuemin="0" aria-valuemax="' + goal +
+        '"><span style="--progress:' + meterValue + '"></span></div><ol class="week-days">' + bars + '</ol></section>';
+}
+
+function appHero(eyebrow, name, subtitle, actions = "") {
+    return '<section class="banner app-hero"><div><p class="overline">' + e(eyebrow) + '</p><h1>Olá, ' + e(name) +
+        '</h1><p>' + e(subtitle) + '</p><div class="actions">' + actions + '</div></div></section>';
+}
+
 function appHome(ctx) {
     const { state, member } = ctx;
     const role = roles[state.role];
+    const location = units[state.unit].name;
+    const name = (ctx.profile?.name ?? role.name).split(" ")[0];
     if (state.role !== "member") {
         const nutritionist = state.role === "nutritionist";
         const manager = state.role === "manager";
-        return '<section class="banner"><div><p class="overline">' + e(role.title) + '</p><h1>Olá, ' + e((ctx.profile?.name ?? role.name).split(" ")[0]) +
-            '</h1><p>' + e(units[state.unit].name) + '</p></div></section><br>' +
-            (manager ? '<div class="split equal">' + panel("Operação", item("Ocupação",
+        const shortcuts = nutritionist ? [["app-consultas", "Consultas", "calendar"], ["app-nutrition", "Nutrição", "nutrition"], ["app-account", "Conta", "people"]] :
+            manager ? [["app-students", "Alunos", "people"], ["app-agenda", "Agenda", "calendar"], ["app-news", "Novidades", "book"]] :
+            [["app-students", "Alunos", "people"], ["app-agenda", "Agenda", "calendar"], ["app-training", "Treino", "training"]];
+        return '<div class="app-home">' + appHero(role.title, name, location) + appShortcuts(shortcuts) +
+            (manager ? '<div class="split equal app-home-split">' + panel("Operação", item("Ocupação",
                 state.inside[state.unit].length + " de " + units[state.unit].capacity + " lugares", link("Receção", "access", "quiet"), "door") +
                 item("Pagamentos falhados", String(ctx.scopedDues.filter((due) => due.status === "Falhado").length), link("Pagamentos", "payments", "quiet"), "finance") +
                 item("Aulas de hoje", String(ctx.local("classes").filter((entry) => entry.date === demoDay && !entry.cancelled).length),
@@ -607,21 +652,23 @@ function appHome(ctx) {
             panel(nutritionist ? "Consultas" : "Sessões de treino pessoal",
                 ctx.local("appointments").filter((entry) => entry.type === (nutritionist ? "Nutrição" : "Treino pessoal")).map((entry) =>
                 item(ctx.name(entry.member), formatDate(entry.date) + " · " + entry.time, badge(entry.status), "calendar")).join("") ||
-                empty("Sem sessões nesta unidade."), button("Marcar sessão", "appointment", "", "quiet")));
+                empty("Sem sessões nesta unidade."), button("Marcar sessão", "appointment", "", "quiet"))) + '</div>';
     }
     const next = ctx.local("classes").filter((session) => !session.cancelled && session.booked.includes(member?.id))
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
     const due = ctx.scopedDues.find((entry) => entry.member === member?.id && entry.status === "Falhado");
-    return '<section class="banner"><div><p class="overline">' + e(units[state.unit].name) + '</p><h1>Olá, ' +
-        e(member?.name.split(" ")[0] ?? "sócio") + '</h1><p>' + e(member ? "Sócio n.º " + member.number : "Bem-vindo ao ginásio") + '</p></div>' +
-        (member ? button("O meu passe", "pass", member.id, "primary", "door") : "") + '</section><br><div class="stack">' +
-        '<section class="stack app-news-feed" aria-label="Últimas novidades"><h2>Últimas novidades do ginásio</h2>' + newsCards(ctx) + '</section>' +
+    const active = activeWorkout(state, member?.id);
+    const pass = member ? button("O meu passe", "pass", member.id, "primary", "door") : "";
+    const workout = active ? button("Retomar treino", "app-resume", active.plan, "secondary", "training") :
+        link("Ver os meus treinos", "app-training", "secondary", "training");
+    return '<div class="app-home">' + appHero(location, name, member ? "Sócio n.º " + member.number : "Bem-vindo ao ginásio", pass + workout) +
+        appShortcuts([["app-agenda", "Marcar aula", "calendar"], ["app-training", "Treinos", "training"], ["app-nutrition", "Nutrição", "nutrition"]]) +
+        '<section class="app-news-feed" aria-label="Últimas novidades"><h2>Novidades do ginásio</h2>' + newsCards(ctx, false, true) + '</section>' +
         (due ? '<div class="callout warning"><div class="inline"><strong>Quota por regularizar · ' + money(due.value) + "</strong>" +
         button("Regularizar", "pay", due.id, "quiet") + '</div></div>' : "") +
+        '<div class="split equal app-home-split">' + (member ? memberWeek(ctx) : '') +
         panel("Próxima aula", next ? item(next.name, formatDate(next.date) + " · " + next.time + " · " + next.room, badge("Reservada"), "calendar") :
-            empty("Ainda não tens aulas marcadas."), link("Ver agenda", "app-agenda", "quiet", "right")) +
-        panel("Acompanhamento", item("Plano de treino", "Treinos e séries registadas", link("Abrir treino", "app-training", "quiet"), "training") +
-            item("Nutrição", "Plano alimentar, diário e evolução", link("Abrir nutrição", "app-nutrition", "quiet"), "nutrition")) + "</div>";
+            empty("Ainda não tens aulas marcadas."), link("Ver agenda", "app-agenda", "quiet", "right")) + '</div></div>';
 }
 
 function appAccount(ctx) {
@@ -648,11 +695,11 @@ function appAccount(ctx) {
 
 function mobileShell(ctx, content) {
     const { state, route } = ctx;
-    return '<div class="mobile-shell"><header class="mobile-top">' + brand("app") +
+    return '<div class="mobile-shell"><header class="mobile-top"><div class="mobile-top-inner">' + brand("app") +
         '<label><span class="visually-hidden">Perfil da app</span><select data-control="role" aria-label="Perfil da app">' +
         options(Object.entries(roles).map(([id, role]) => [id, role.title]), state.role) + '</select></label>' +
         '<a href="#overview" class="button secondary mobile-backoffice" aria-label="Gestão web">' +
-        icon("dashboard", 15) + '<span>Gestão web</span></a></header><main class="mobile-main" id="content" tabindex="-1">' + content +
+        icon("dashboard", 15) + '<span>Gestão web</span></a></div></header><main class="mobile-main app-screen" id="content" tabindex="-1">' + content +
         '</main><nav class="app-nav" aria-label="Navegação da app">' +
         navigation(professionalNav[state.role] ?? memberNav, route, "app-tab") + '</nav></div>';
 }

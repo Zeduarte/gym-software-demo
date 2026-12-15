@@ -14,6 +14,7 @@ let state = load();
 let toastTimer;
 let dialogReturnFocus;
 let loggedProfile;
+let lastScreen;
 
 const local = (collection) => state[collection].filter((entry) => entry.unit === state.unit);
 const lookup = (collection, id) => state[collection].find((item) => item.id === id);
@@ -50,7 +51,15 @@ function render(focusMain = false) {
     const active = document.activeElement;
     const control = active?.dataset?.control;
     const range = active instanceof HTMLInputElement ? [active.selectionStart, active.selectionEnd] : [];
-    shell.innerHTML = view(context());
+    const ctx = context();
+    const screen = [ctx.route, ctx.role, filters.student, filters.trainingPlan, filters.trainingTab].join("/");
+    const previousRail = screen === lastScreen ? shell.querySelector("[data-news-rail]")?.scrollLeft : 0;
+    shell.innerHTML = view(ctx);
+    if (screen !== lastScreen) shell.querySelector(".app-screen")?.classList.add("screen-enter");
+    lastScreen = screen;
+    const rail = shell.querySelector("[data-news-rail]");
+    if (rail && previousRail) rail.scrollLeft = previousRail;
+    if (rail) syncNewsRail(rail);
     if (focusMain) {
         shell.querySelector("main")?.focus({ preventScroll: true });
         window.scrollTo(0, 0);
@@ -266,7 +275,52 @@ function rosterMember(id) {
     return requireItem(context().roster.find((member) => member.id === id));
 }
 
+function newsIndex(rail) {
+    if (rail.scrollLeft > 0 && rail.scrollWidth - rail.clientWidth - rail.scrollLeft <= 2) return rail.children.length - 1;
+    const first = rail.children[0]?.offsetLeft ?? 0;
+    let closest = 0;
+    let best = Infinity;
+    Array.from(rail.children).forEach((card, index) => {
+        const distance = Math.abs(card.offsetLeft - first - rail.scrollLeft);
+        if (distance < best) {
+            closest = index;
+            best = distance;
+        }
+    });
+    return closest;
+}
+
+function syncNewsRail(rail) {
+    const index = newsIndex(rail);
+    const group = rail.closest(".news-carousel");
+    const position = group.querySelector("[data-news-position]");
+    if (!position) return;
+    const label = (index + 1) + " de " + rail.children.length;
+    if (position.textContent !== label) position.textContent = label;
+    group.querySelector('[data-id="-1"]').disabled = index === 0;
+    group.querySelector('[data-id="1"]').disabled = index >= rail.children.length - 1;
+}
+
 const actions = {
+    "news-step"(direction) {
+        const rail = shell.querySelector("[data-news-rail]");
+        if (!rail) return;
+        const index = Math.max(0, Math.min(rail.children.length - 1, newsIndex(rail) + Number(direction)));
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        rail.scrollTo({ left: rail.children[index].offsetLeft - rail.children[0].offsetLeft, behavior: reduce ? "instant" : "smooth" });
+    },
+    "app-resume"(id) {
+        visiblePlan(id);
+        filters.trainingPlan = id;
+        location.hash = "app-training";
+    },
+    "app-goal"() {
+        const { member, role, route } = context();
+        if (role !== "member" || route !== "app" || !member) return;
+        open("Meta de treino", form("app-goal", member.id,
+            selectField("Treinos por semana", "goal", ["1", "2", "3", "4", "5", "6", "7"], state.weeklyGoals?.[member.id] ?? 3),
+            "Guardar meta"));
+    },
     "student-open"(id) {
         const member = rosterMember(id);
         filters.student = member.id;
@@ -791,6 +845,14 @@ async function encodeNewsImage(file) {
 }
 
 const submissions = {
+    "app-goal"(id, data) {
+        const { member, role, route } = context();
+        if (role !== "member" || route !== "app" || member?.id !== id) throw new Error("Esta meta não pertence ao perfil atual.");
+        if (!/^[1-7]$/.test(data.goal)) throw new Error("Escolhe entre um e sete treinos.");
+        state.weeklyGoals ??= {};
+        state.weeklyGoals[id] = Number(data.goal);
+        return ["Meta de treino atualizada.", "Treino"];
+    },
     "student-note"(id, data) {
         const member = rosterMember(id);
         state.studentNotes ??= [];
@@ -1070,6 +1132,10 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("scroll", (event) => {
     const wheel = event.target;
+    if (wheel.matches?.("[data-news-rail]")) {
+        syncNewsRail(wheel);
+        return;
+    }
     if (!wheel.matches?.(".wheel") || !wheel.firstElementChild.offsetHeight) return;
     const index = Math.round(wheel.scrollTop / wheel.firstElementChild.offsetHeight);
     if (index !== Number(wheel.dataset.wheelIndex)) selectWheel(wheel, index);

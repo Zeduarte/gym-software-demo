@@ -263,3 +263,84 @@ body:has(.mobile-shell) .toast { bottom: 73px; }
 .wheel-frame { --wheel-row: 44px; }
 .wheel button { opacity: .73; }
 .wheel button[aria-selected="true"] { opacity: 1; }
+
+/* App navigation and activity */
+.mobile-shell { --app-max: 940px; background: radial-gradient(ellipse at 12% 0, #e1f1ea 0, transparent 35%), var(--bg, #f5f6f8); }
+.mobile-top { position: sticky; top: 0; z-index: 5; display: block; padding: 0 16px; background: #ffffffed; }
+.mobile-top-inner { width: min(100%, var(--app-max)); min-width: 0; min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: auto; }
+.mobile-top-inner label { margin-left: auto; }
+.mobile-top-inner select { min-height: 42px; }
+.mobile-main { width: min(100%, calc(var(--app-max) + 32px)); padding: clamp(14px, 2.4vw, 28px) 16px 110px; }
+.mobile-main .panel { border: 1px solid #dfeae4; box-shadow: 0 3px 14px #143d2810; }
+.mobile-main .panel:not(.news-card) { border-radius: 21px; }
+.mobile-main .page-title { gap: 12px; }
+.mobile-main .button { min-height: 42px; }
+.mobile-main .button, .app-shortcuts a { transition: transform 160ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+.mobile-main .button:not(:disabled):active, .app-shortcuts a:active { transform: scale(.97); }
+.mobile-main .routine-card { background: linear-gradient(150deg, #f0f8f3, #fff 61%); }
+.mobile-main .day-picker { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 4px 2px 6px; }
+.mobile-main .day-picker > * { flex: 0 0 auto; }
+.mobile-main .day-picker button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+.app-nav { z-index: 6; width: min(calc(100% - 18px), 650px); bottom: max(8px, env(safe-area-inset-bottom)); border-radius: 22px; background: #fffffff7; padding: 5px; box-shadow: 0 12px 40px #18352730; }
+.app-nav a { min-height: 49px; transition: background-color 180ms ease, color 180ms ease; }
+.app-nav a svg { transition: transform 180ms ease; }
+.app-nav a.active svg { transform: translateY(-2px); }
+.app-screen.screen-enter > * { animation: screen-rise 280ms cubic-bezier(.16,.76,.26,1) both; }
+@keyframes screen-rise { from { opacity: .48; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+
+.app-home { display: grid; gap: clamp(16px, 3vw, 25px); }
+.mobile-main .app-hero { position: relative; overflow: hidden; min-height: clamp(195px, 28vw, 285px); padding: clamp(20px, 4vw, 38px); border-radius: 26px; isolation: isolate; background: radial-gradient(ellipse at 94% 10%, #277b61, transparent 55%), linear-gradient(127deg, #0d2f29, #154f42); box-shadow: 0 13px 30px #173a2730; }
+.app-hero::before, .app-hero::after { opacity: .25; pointer-events: none; }
+.app-hero .overline { color: #b2e2ca; margin-bottom: 5px; }
+.mobile-main .app-hero h1 { font-size: clamp(36px, 8vw, 64px); letter-spacing: -.05em; }
+.app-hero .actions { margin-top: 16px; }
+.app-hero .actions .secondary { color: #fff; background: #ffffff15; border-color: #ffffff65; }
+.app-hero .actions .primary { color: #173c2c; background: #e0f6dd; border-color: #e0f6dd; }
+.app-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.app-shortcuts a { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; min-height: 66px; padding: 10px; color: var(--ink); text-decoration: none; background: white; border: 1px solid #dbe8df; border-radius: 18px; }
+.app-shortcuts a > svg { margin-left: auto; color: var(--accent); }
+.app-shortcuts strong { font-size: clamp(11px, 2.8vw, 14px); }
+.shortcut-icon { display: grid; place-items: center; width: 35px; height: 35px; color: #0e604e; background: #e2f2e7; border-radius: 11px; }
+.app-home-split { margin: 0; }
+.app-news-feed > h2 { margin: 0 0 10px 0; }
+.mobile-main .news-rail, .mobile-main .app-news-feed .news-rail { position: relative; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; align-items: stretch; gap: 12px; padding: 4px 0 8px; overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x mandatory; }
+.news-rail .news-card { min-width: 0; scroll-snap-align: start; border-radius: 20px; }
+.mobile-main .news-rail .news-card > img { max-height: 208px; aspect-ratio: 2 / 1; object-fit: cover; }
+.news-rail:has(.news-card:only-child) { grid-auto-columns: 100%; }
+.news-rail .news-card:last-child { scroll-snap-align: end; }
+.news-controls { display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 4px; }
+.news-controls button { width: 44px; font-size: 20px; padding: 0; }
+.news-position { min-width: 45px; text-align: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.app-week { padding: clamp(15px, 3vw, 24px); }
+.week-summary { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 10px 0; }
+.week-summary > strong { color: #12392e; font-size: 32px; }
+.week-summary small { color: var(--muted); font-size: 15px; }
+.week-progress { height: 8px; overflow: hidden; background: #e6efe9; border-radius: 99px; }
+.week-progress > span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #137864, #58a981); transform-origin: left center; transform: scaleX(var(--progress)); animation: week-fill 420ms ease-out both; }
+@keyframes week-fill { from { transform: scaleX(0); } to { transform: scaleX(var(--progress)); } }
+.week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; padding: 0; margin: 16px 0 0; gap: 5px; }
+.week-days li { display: grid; justify-items: center; gap: 4px; }
+.week-day-bar { width: min(100%, 28px); height: 7px; border-radius: 9px; background: #e6efe9; }
+.week-day-bar.is-active { background: #278965; }
+.week-days small { font-size: 10px; }
+dialog[open] { animation: dialog-in 180ms ease-out both; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(9px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (min-width: 690px) {
+    .mobile-main .news-rail, .mobile-main .app-news-feed .news-rail { grid-auto-columns: 58%; }
+    .app-shortcuts a { padding-inline: 15px; }
+}
+@media (max-width: 395px) {
+    .mobile-top { padding-inline: 9px; }
+    .mobile-top .brand strong { font-size: 13px; }
+    .mobile-top .brand small { display: none; }
+    .mobile-top-inner { gap: 6px; }
+    .mobile-top-inner select { max-width: 132px; padding-inline: 5px; }
+    .app-shortcuts a > svg { display: none; }
+}
+@media (hover: hover) {
+    .app-shortcuts a:hover { transform: translateY(-2px); box-shadow: 0 7px 18px #18492b18; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-screen.screen-enter > *, .week-progress > span, dialog[open] { animation: none; }
+    .app-nav a, .app-nav a svg, .mobile-main .button, .app-shortcuts a { transition: none; }
+}
