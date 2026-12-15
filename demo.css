@@ -252,3 +252,14 @@ body:has(.mobile-shell) .toast { bottom: 73px; }
     .app-news-feed .news-card > img { max-height: 200px; }
     .workout-progress .panel-head { align-items: flex-start; flex-wrap: wrap; }
 }
+
+/* Seletores numéricos de treino */
+.exercise-wheels { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.wheel-field { align-content: start; }
+.wheel-trigger { justify-content: space-between; min-height: 44px; width: 100%; }
+.wheel-trigger strong { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--accent); }
+.wheel-popover:not([hidden]) { display: grid; gap: 5px; }
+.wheel-popover .button { width: 100%; }
+.wheel-frame { --wheel-row: 44px; }
+.wheel button { opacity: .73; }
+.wheel button[aria-selected="true"] { opacity: 1; }

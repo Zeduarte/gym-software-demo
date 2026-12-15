@@ -99,12 +99,12 @@ const nav = [
         ["crm", "Funil comercial", "leads"], ["campaigns", "Campanhas", "megaphone"], ["news", "Novidades", "book"], ["shop", "Loja e stock", "shop"],
     ]],
     ["Equipa e gestão", [
-        ["team", "Equipa e consultas", "people"], ["training", "Treino", "training"], ["nutrition", "Nutrição", "nutrition"],
+        ["team", "Equipa e consultas", "people"], ["students", "Alunos", "people"], ["training", "Treino", "training"], ["nutrition", "Nutrição", "nutrition"],
         ["reports", "Relatórios", "report"], ["settings", "Definições", "settings"],
     ]],
 ];
 
-export const routes = new Set(nav.flatMap(([, links]) => links.map(([route]) => route)).concat(["app", "app-agenda", "app-training", "app-nutrition", "app-account", "app-news", "app-consultas"]));
+export const routes = new Set(nav.flatMap(([, links]) => links.map(([route]) => route)).concat(["app", "app-agenda", "app-training", "app-nutrition", "app-account", "app-news", "app-consultas", "app-students"]));
 export const moduleLinks = nav.flatMap(([, links]) => links);
 
 function navigation(links, route, css) {
@@ -326,9 +326,72 @@ function team(ctx) {
         panel("Agenda individual", appointments(ctx), "", "Treino pessoal e consultas de nutrição") + "</div>";
 }
 
+function students(ctx) {
+    const { roster, filters, state } = ctx;
+    const pupil = roster.find((member) => member.id === filters.student);
+    if (!pupil) {
+        const query = filters.studentSearch.trim().toLocaleLowerCase("pt");
+        const matching = roster.filter((member) => [member.name, member.number, member.plan]
+            .some((value) => String(value).toLocaleLowerCase("pt").includes(query)));
+        return page(ctx.role === "trainer" ? "Os meus alunos" : "Alunos", "Abre uma ficha para acompanhar treinos, presença e sessões.") +
+            '<section class="panel"><div class="filters"><input aria-label="Pesquisar alunos" placeholder="Nome, número de sócio ou plano" data-control="studentSearch" value="' +
+            e(filters.studentSearch) + '"></div>' + table(["Aluno", "Plano", "Estado", ""], matching.map((member) => [
+                '<strong>' + e(memberLabel(member)) + '</strong>', e(member.plan), badge(member.status),
+                button("Abrir ficha", "student-open", member.id, "primary", "right"),
+            ]), "Nenhum aluno corresponde à pesquisa.") + '</section>';
+    }
+
+    const sessions = state.workoutSessions.filter((session) => session.member === pupil.id && session.completed)
+        .sort((a, b) => b.date.localeCompare(a.date));
+    const plans = state.training.filter((plan) => plan.member === pupil.id);
+    const appointments = ctx.local("appointments").filter((entry) => entry.member === pupil.id &&
+        (ctx.role !== "trainer" || entry.professional === ctx.profile?.name))
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const classes = ctx.local("classes").filter((entry) =>
+        (ctx.role !== "trainer" || entry.instructor === ctx.profile?.name) &&
+        [entry.booked, entry.wait, entry.present].some((ids) => ids.includes(pupil.id)))
+        .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    const notes = (state.studentNotes ?? []).filter((entry) => entry.member === pupil.id);
+    const results = performance(state, pupil.id).slice(0, 5);
+    const historyRows = sessions.slice(0, 5).map((session) => {
+        const sets = sessionSets(state, session);
+        return item(session.title, formatDate(session.date) + " · " + sets.length + " séries · " +
+            number(workoutVolume(sets)) + " kg de volume", button("Ver treino", "training-history", session.id), "training");
+    }).join("");
+
+    return page(pupil.name, "Sócio n.º " + pupil.number + " · " + pupil.plan, button("Voltar aos alunos", "student-back") +
+        button("Gerir treinos", "student-training", pupil.id, "primary", "training")) +
+        '<div class="metric-grid">' + metric("Planos de treino", plans.length, "Rotinas atuais", "training") +
+        metric("Treinos concluídos", sessions.length, sessions[0] ? "Último: " + formatDate(sessions[0].date) : "Sem sessões registadas", "check") +
+        metric("Presenças em aulas", classes.filter((entry) => entry.present.includes(pupil.id)).length, "Aulas acompanhadas", "calendar") +
+        metric("Sessões marcadas", appointments.filter((entry) => entry.status === "Marcada").length, "Agenda de acompanhamento", "clock") + '</div>' +
+        '<div class="split equal">' + panel("Contacto e adesão", item(memberLabel(pupil), [pupil.email, pupil.phone].filter(Boolean).join(" · "),
+            badge(pupil.status), "people")) +
+        panel("Notas de acompanhamento", notes.map((entry) =>
+            item(entry.text, entry.author + " · " + formatDate(entry.date))).join("") || empty("Ainda não há notas."),
+            button("Adicionar nota", "student-note", pupil.id, "quiet", "plus")) + '</div>' +
+        '<div class="split equal">' + panel("Histórico de treino", historyRows || empty("Ainda não há treinos concluídos.")) +
+        panel("Evolução por exercício", table(["Exercício", "Melhor carga", "Séries"], results.map((entry) =>
+            [e(entry.name), e(number(entry.max) + " kg"), entry.sets]), "Ainda não há séries de trabalho concluídas.")) + '</div>' +
+        '<div class="split equal">' + panel("Sessões individuais", appointments.slice(0, 8).map((entry) =>
+            item(entry.type, formatDate(entry.date) + " · " + entry.time + " · " + entry.professional, badge(entry.status), "calendar")).join("") ||
+            empty("Este aluno ainda não tem sessões marcadas.")) +
+        panel("Aulas e presenças", classes.slice(0, 8).map((entry) =>
+            item(entry.name, formatDate(entry.date) + " · " + entry.time,
+                badge(entry.cancelled ? "Cancelada" : entry.present.includes(pupil.id) ? "Presente" :
+                    entry.wait.includes(pupil.id) ? "Em espera" : "Reserva"), "calendar")).join("") ||
+            empty("Este aluno ainda não tem aulas registadas.")) + '</div>' +
+        (ctx.role === "manager" ? '<div class="split equal">' +
+            panel("Quotas", ctx.scopedDues.filter((due) => due.member === pupil.id).slice(0, 6).map((due) =>
+                item(money(due.value), formatDate(due.date) + " · " + due.method, badge(due.status), "finance")).join("") ||
+                empty("Sem pagamentos registados.")) +
+            panel("Acessos recentes", ctx.local("access").filter((entry) => entry.member === pupil.id).slice(0, 6).map((entry) =>
+                item(entry.result, entry.time + " · " + entry.reason, "", "door")).join("") || empty("Sem passagens registadas.")) + '</div>' : "");
+}
+
 function coachSelector(ctx) {
     return '<label class="field"><span>Sócio</span><select data-control="coachMember">' +
-        options(ctx.local("members").map((member) => [member.id, memberLabel(member)]), ctx.subject?.id) + '</select></label>';
+        options(ctx.roster.map((member) => [member.id, memberLabel(member)]), ctx.subject?.id) + '</select></label>';
 }
 
 function routineCard(plan, working) {
@@ -515,10 +578,11 @@ const memberNav = [
     ["app", "Início", "dashboard"], ["app-agenda", "Agenda", "calendar"], ["app-training", "Treino", "training"],
     ["app-nutrition", "Nutrição", "nutrition"], ["app-account", "Conta", "people"],
 ];
+const studentsTab = ["app-students", "Alunos", "people"];
 const professionalNav = {
-    trainer: memberNav.filter(([route]) => ["app", "app-agenda", "app-training", "app-account"].includes(route)),
+    trainer: [memberNav[0], studentsTab, memberNav[1], memberNav[2], memberNav[4]],
     nutritionist: [memberNav[0], ["app-consultas", "Consultas", "calendar"], memberNav[3], memberNav[4]],
-    manager: [memberNav[0], memberNav[1], ["app-news", "Novidades", "book"], memberNav[4]],
+    manager: [memberNav[0], studentsTab, memberNav[1], ["app-news", "Novidades", "book"], memberNav[4]],
 };
 
 export function allowedMobileRoute(role, route) {
@@ -598,12 +662,12 @@ export function view(ctx) {
         app: appHome, "app-agenda": () => agenda(ctx, true),
         "app-training": () => training(ctx, ctx.state.role === "member"),
         "app-nutrition": () => nutrition(ctx, ctx.state.role === "member"), "app-account": appAccount,
-        "app-news": news, "app-consultas": appConsultations,
+        "app-news": news, "app-consultas": appConsultations, "app-students": students,
     };
     if (mobile[ctx.route]) return mobileShell(ctx, mobile[ctx.route](ctx));
     const sections = {
         overview, members, access, classes: agenda, payments, crm, campaigns, shop,
-        team, training, nutrition, reports, settings, news,
+        team, students, training, nutrition, reports, settings, news,
     };
     return backoffice(ctx, (sections[ctx.route] ?? overview)(ctx));
 }

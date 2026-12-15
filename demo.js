@@ -9,7 +9,7 @@ const stages = ["Novo", "Visita marcada", "Proposta", "Convertido"];
 const paymentMethods = ["SEPA", "MB WAY", "Multibanco", "Cartão", "Numerário"];
 const plans = ["Livre", "Performance", "Horário reduzido"];
 const meals = ["Pequeno-almoço", "Almoço", "Lanche", "Jantar", "Ceia"];
-const filters = { member: "", memberStatus: "Todos", dueStatus: "Todos", day: demoDay, period: "Últimos 7 dias", coachMember: "", trainingPlan: "", trainingTab: "Planos", restUntil: 0 };
+const filters = { member: "", memberStatus: "Todos", dueStatus: "Todos", day: demoDay, period: "Últimos 7 dias", coachMember: "", trainingPlan: "", trainingTab: "Planos", student: "", studentSearch: "", restUntil: 0 };
 let state = load();
 let toastTimer;
 let dialogReturnFocus;
@@ -33,10 +33,17 @@ function context() {
     const members = local("members");
     const preferred = state.mobileMembers?.[state.unit] ?? (state.unit === "lisboa" ? "m1" : "m5");
     const member = members.find((item) => item.id === preferred) ?? members[0];
-    const subject = members.find((item) => item.id === filters.coachMember) ?? member;
     const role = route.startsWith("app") ? state.role : "manager";
     const profile = role === "member" ? member : local("staff").find((person) => person.demoRole === role);
-    return { state, route, filters, member, subject, profile, name: memberName, local, blocked, scopedDues: dues() };
+    const assigned = role === "trainer" ? new Set([
+        ...local("appointments").filter((entry) => entry.type === "Treino pessoal" && entry.professional === profile?.name && entry.status !== "Cancelada").map((entry) => entry.member),
+        ...local("classes").filter((entry) => !entry.cancelled && entry.instructor === profile?.name)
+            .flatMap((entry) => [...entry.booked, ...entry.wait, ...entry.present]),
+    ]) : null;
+    const roster = assigned ? members.filter((person) => assigned.has(person.id)) : members;
+    const subject = roster.find((person) => person.id === filters.coachMember) ??
+        (roster.includes(member) ? member : roster[0]);
+    return { state, route, role, filters, member, subject, profile, roster, name: memberName, local, blocked, scopedDues: dues() };
 }
 
 function render(focusMain = false) {
@@ -221,6 +228,8 @@ function updateUnit(value) {
     if (!units[value]) return;
     state.unit = value;
     filters.coachMember = "";
+    filters.student = "";
+    filters.studentSearch = "";
     filters.trainingPlan = "";
     filters.trainingTab = "Planos";
     filters.restUntil = 0;
@@ -253,7 +262,32 @@ function campaignAudience(campaign) {
     return local("members").filter((member) => member.status === "Ativo").length;
 }
 
+function rosterMember(id) {
+    return requireItem(context().roster.find((member) => member.id === id));
+}
+
 const actions = {
+    "student-open"(id) {
+        const member = rosterMember(id);
+        filters.student = member.id;
+        filters.coachMember = member.id;
+        render(true);
+    },
+    "student-back"() {
+        filters.student = "";
+        render(true);
+    },
+    "student-training"(id) {
+        filters.coachMember = rosterMember(id).id;
+        filters.trainingPlan = "";
+        filters.trainingTab = "Planos";
+        location.hash = context().route === "app-students" ? "app-training" : "training";
+    },
+    "student-note"(id) {
+        const member = rosterMember(id);
+        open("Nota de acompanhamento", form("student-note", id,
+            '<p class="hint">' + e(memberLabel(member)) + '</p>' + memo("Nota", "text"), "Guardar nota"));
+    },
     "dialog-close": () => dialog.close(),
     search: searchDialog,
     menu() {
@@ -454,10 +488,10 @@ const actions = {
         const subject = requireItem(workoutMember());
         open(plan ? "Editar plano de treino" : "Novo plano de treino", form("training", id,
             (isMemberApp() ? '<p class="hint">' + e(memberLabel(subject)) + '</p>' :
-                selectField("Sócio", "member", memberChoices(), subject.id)) +
+                selectField("Sócio", "member", context().roster.map((member) => [member.id, memberLabel(member)]), subject.id)) +
             textField("Nome do plano", "name", plan?.name) +
             selectField("Objetivo", "category", workoutCategories, plan?.category) +
-            textField("Duração em minutos", "minutes", plan?.minutes ?? 40, "number", "required min=5 max=240") +
+            wheel("Duração em minutos", "minutes", 5, 240, plan?.minutes ?? 40) +
             textField("Foco ou fase do treino", "focus", plan?.focus ?? "", "text", "maxlength=90")));
     },
     "training-copy"(id) {
@@ -474,10 +508,10 @@ const actions = {
         const exercise = plan.exercises.find((entry) => entry.id === exerciseId);
         open(exercise ? "Editar exercício" : "Adicionar exercício", form("exercise", key,
             selectField("Exercício", "name", exercises, exercise?.name) +
-            textField("Séries", "sets", exercise?.sets ?? 3, "number", "required min=1 max=20") +
-            textField("Repetições", "reps", exercise?.reps ?? 10, "number", "required min=1 max=500") +
-            textField("Carga em kg", "load", exercise?.load ?? 0, "number", 'required min=0 max=500 step=".25"') +
-            textField("Descanso em segundos", "rest", exercise?.rest ?? 90, "number", "required min=0 max=600") +
+            '<div class="wheel-grid exercise-wheels">' + wheel("Séries", "sets", 1, 20, exercise?.sets ?? 3) +
+                wheel("Repetições", "reps", 1, 500, exercise?.reps ?? 10) +
+                loadWheels(exercise?.load ?? 0) +
+                wheel("Descanso, segundos", "rest", 0, 600, exercise?.rest ?? 90) + '</div>' +
             selectField("Alternativa", "alternative", [["", "Sem alternativa"], ...exercises], exercise?.alternative) +
             memo("Instruções técnicas", "notes", exercise?.notes)));
     },
@@ -508,13 +542,11 @@ const actions = {
             '<p class="workout-previous">' + (previous ? 'Último registo · ' + previous.reps + ' rep. × ' + number(load) + ' kg' :
                 'Objetivo · ' + exercise.reps + ' rep. × ' + number(load) + ' kg') + '</p>' +
             '<div class="wheel-grid">' + wheel("Repetições", "reps", 1, 500, previous?.reps ?? exercise.reps) +
-                wheel("Carga, kg", "kg", 0, 500, Math.floor(load)) +
-                wheel("Fração de kg", "fraction", 0, 3, Math.round((load % 1) * 4), (value) => number(value / 4)) + '</div>' +
-            '<p class="hint">Desliza as colunas ou toca num valor para o selecionar.</p>' +
+                loadWheels(load) + '</div>' +
+            '<p class="hint">Toca no número e desliza a roda para escolher o valor.</p>' +
             selectField("Tipo de série", "type", seriesTypes) +
             selectField("Esforço (RPE), opcional", "rpe", [["", "Sem registo"], ...Array.from({ length: 10 }, (_, index) => String(index + 1))]),
             "Guardar série"));
-        initialiseWheels();
     },
     "training-swap"(key) {
         const { exercise, session } = liveExercise(key);
@@ -547,7 +579,9 @@ const actions = {
     },
     "training-history"(id) {
         const session = requireItem(lookup("workoutSessions", id));
-        if (session.member !== workoutMember()?.id || !session.completed) throw new Error("Esta sessão não está disponível.");
+        const ctx = context();
+        const selected = ["students", "app-students"].includes(ctx.route) ? ctx.filters.student : workoutMember()?.id;
+        if (session.member !== selected || !session.completed) throw new Error("Esta sessão não está disponível.");
         const rows = sessionSets(state, session).slice().reverse().map((entry) =>
             '<div class="row-item"><div class="row-main"><strong>' + e(entry.exercise) + '</strong><small>' +
             e(entry.type) + ' · ' + entry.reps + ' rep. × ' + number(entry.load) + ' kg</small></div>' +
@@ -649,9 +683,13 @@ function wheel(label, key, min, max, initial, display = String) {
     }).join("");
     return '<div class="wheel-field"><span id="label-' + key + '">' + e(label) + '</span>' +
         '<input type="hidden" name="' + key + '" value="' + value + '">' +
-        '<div class="wheel-frame"><div class="wheel" tabindex="0" role="listbox" aria-labelledby="label-' + key +
+        '<button type="button" class="button secondary wheel-trigger" data-wheel-toggle aria-expanded="false" aria-controls="picker-' + key +
+        '" aria-labelledby="label-' + key + ' value-' + key + '"><strong id="value-' + key + '" data-wheel-display>' + e(display(value)) +
+        '</strong><span aria-hidden="true">⌄</span></button>' +
+        '<div class="wheel-popover" id="picker-' + key + '" hidden><div class="wheel-frame"><div class="wheel" tabindex="0" role="listbox" aria-labelledby="label-' + key +
         '" aria-activedescendant="' + identifier + (value - min) + '" data-wheel-min="' + min +
-        '" data-wheel-index="' + (value - min) + '">' + choices + '</div></div></div>';
+        '" data-wheel-index="' + (value - min) + '">' + choices + '</div></div>' +
+        '<button type="button" class="button quiet" data-wheel-toggle>Concluir</button></div></div>';
 }
 
 function selectWheel(wheel, index, scroll = false) {
@@ -661,13 +699,41 @@ function selectWheel(wheel, index, scroll = false) {
     item.setAttribute("aria-selected", "true");
     wheel.setAttribute("aria-activedescendant", item.id);
     wheel.dataset.wheelIndex = String(target);
-    wheel.closest(".wheel-field").querySelector("input").value = String(Number(wheel.dataset.wheelMin) + target);
+    const field = wheel.closest(".wheel-field");
+    field.querySelector("input").value = String(Number(wheel.dataset.wheelMin) + target);
+    field.querySelector("[data-wheel-display]").textContent = item.textContent;
     if (scroll) wheel.scrollTop = target * item.offsetHeight;
 }
 
-function initialiseWheels() {
-    for (const element of dialog.querySelectorAll(".wheel")) selectWheel(element, Number(element.dataset.wheelIndex), true);
-    dialog.querySelector(".wheel")?.focus({ preventScroll: true });
+function toggleWheel(field) {
+    const popover = field.querySelector(".wheel-popover");
+    const trigger = field.querySelector(".wheel-trigger");
+    const opening = popover.hidden;
+    for (const expanded of dialog.querySelectorAll('.wheel-trigger[aria-expanded="true"]')) {
+        expanded.setAttribute("aria-expanded", "false");
+        expanded.closest(".wheel-field").querySelector(".wheel-popover").hidden = true;
+    }
+    if (!opening) {
+        trigger.focus({ preventScroll: true });
+        return;
+    }
+    popover.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    const wheel = popover.querySelector(".wheel");
+    selectWheel(wheel, Number(wheel.dataset.wheelIndex), true);
+    wheel.focus({ preventScroll: true });
+}
+
+function loadWheels(load) {
+    const quarters = Math.round(load * 4);
+    return wheel("Carga, kg", "kg", 0, 500, Math.floor(quarters / 4)) +
+        wheel("Fração de kg", "fraction", 0, 3, quarters % 4, (value) => number(value / 4));
+}
+
+function selectedLoad(data) {
+    const load = readNumber(data.kg, 0, 500) + readNumber(data.fraction, 0, 3) / 4;
+    if (load > 500) throw new Error("A carga máxima é 500 kg.");
+    return load;
 }
 
 function tickRest() {
@@ -725,6 +791,13 @@ async function encodeNewsImage(file) {
 }
 
 const submissions = {
+    "student-note"(id, data) {
+        const member = rosterMember(id);
+        state.studentNotes ??= [];
+        write("studentNotes", "", { member: member.id, text: required(data.text),
+            author: context().profile?.name ?? "Gestão", date: today() });
+        return ["Nota guardada · " + memberName(member.id), "Alunos"];
+    },
     profile(id, data) {
         const { profile, route } = context();
         if (profile?.id !== id) throw new Error("Muda para a conta que queres editar.");
@@ -885,7 +958,7 @@ const submissions = {
     },
     training(id, data) {
         const subject = requireItem(workoutMember());
-        const member = isMemberApp() ? subject : scoped("members", data.member);
+        const member = isMemberApp() ? subject : rosterMember(data.member);
         const previous = id ? editablePlan(id) : null;
         if (previous && previous.member !== member.id) throw new Error("Cria uma cópia para atribuir este plano a outro sócio.");
         const plan = write("training", id, { member: member.id, name: required(data.name), category: data.category,
@@ -900,7 +973,7 @@ const submissions = {
         const plan = editablePlan(id);
         if (data.name === data.alternative) throw new Error("Escolhe uma alternativa diferente do exercício principal.");
         const entry = { id: exerciseId || uid(), name: required(data.name), sets: readNumber(data.sets, 1, 20),
-            reps: readNumber(data.reps, 1, 500), load: readNumber(data.load, 0, 500), rest: readNumber(data.rest, 0, 600),
+            reps: readNumber(data.reps, 1, 500), load: selectedLoad(data), rest: readNumber(data.rest, 0, 600),
             notes: data.notes, alternative: data.alternative };
         const position = plan.exercises.findIndex((item) => item.id === exerciseId);
         if (position === -1) plan.exercises.push(entry);
@@ -915,9 +988,7 @@ const submissions = {
     },
     set(key, data) {
         const { exercise, session, plan } = liveExercise(key);
-        const fraction = readNumber(data.fraction, 0, 3) / 4;
-        const load = readNumber(data.kg, 0, 500) + fraction;
-        if (load > 500) throw new Error("A carga máxima é 500 kg.");
+        const load = selectedLoad(data);
         const name = displayExercise(session, exercise);
         write("sets", "", { member: plan.member, plan: plan.id, session: session.id, exerciseId: exercise.id,
             date: session.date, exercise: name, reps: readNumber(data.reps, 1, 500), load,
@@ -958,6 +1029,8 @@ const submissions = {
         state = seed();
         loggedProfile = undefined;
         filters.coachMember = "";
+        filters.student = "";
+        filters.studentSearch = "";
         filters.day = demoDay;
         filters.member = "";
         filters.memberStatus = "Todos";
@@ -972,6 +1045,11 @@ const submissions = {
 };
 
 document.addEventListener("click", (event) => {
+    const toggle = event.target.closest("[data-wheel-toggle]");
+    if (toggle) {
+        toggleWheel(toggle.closest(".wheel-field"));
+        return;
+    }
     const pick = event.target.closest("[data-wheel-option]");
     if (pick) {
         const control = pick.closest(".wheel");
@@ -992,7 +1070,7 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("scroll", (event) => {
     const wheel = event.target;
-    if (!wheel.matches?.(".wheel")) return;
+    if (!wheel.matches?.(".wheel") || !wheel.firstElementChild.offsetHeight) return;
     const index = Math.round(wheel.scrollTop / wheel.firstElementChild.offsetHeight);
     if (index !== Number(wheel.dataset.wheelIndex)) selectWheel(wheel, index);
 }, true);
@@ -1058,6 +1136,9 @@ document.addEventListener("change", (event) => {
     if (key === "unit") updateUnit(target.value);
     else if (key === "role" && Object.hasOwn(roles, target.value)) {
         state.role = target.value;
+        filters.student = "";
+        filters.studentSearch = "";
+        filters.coachMember = "";
         filters.trainingPlan = "";
         filters.trainingTab = "Planos";
         filters.restUntil = 0;
