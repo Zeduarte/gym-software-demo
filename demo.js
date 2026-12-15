@@ -1,4 +1,4 @@
-import { auditTime, demoDay, docNumber, exercises, formatDate, load, memberLabel, money, number, roles, save, seed, setBooking, uid, units } from "./data.js";
+import { auditTime, demoDay, docNumber, exerciseVideos, exercises, formatDate, load, memberLabel, money, number, roles, save, seed, setBooking, uid, units } from "./data.js";
 import { allowedMobileRoute, badge, button, e, field, icon, input, moduleLinks, routes, select, view } from "./views.js";
 import { activeWorkout, displayExercise, lastSet, seriesTypes, sessionSets, workoutCategories, workoutVolume } from "./workouts.js";
 
@@ -302,6 +302,14 @@ function syncNewsRail(rail) {
 }
 
 const actions = {
+    "exercise-video"(name) {
+        const video = exerciseVideos.find((entry) => entry.exercise === name);
+        if (!video) return;
+        open(video.title, '<video class="exercise-demo-video" controls playsinline preload="metadata" aria-label="Demonstração: ' +
+            e(video.title) + '"><source src="' + e(video.url) + '" type="video/mp4">O navegador não conseguiu reproduzir o vídeo.</video>' +
+            '<p class="hint video-source">Vídeo de <a href="https://github.com/namnq/workout-free-videos" target="_blank" rel="noopener noreferrer">Workout Free Videos</a> · CC0</p>' +
+            '<a class="button secondary" href="' + e(video.url) + '" target="_blank" rel="noopener noreferrer">Abrir vídeo noutra janela</a>');
+    },
     "news-step"(direction) {
         const rail = shell.querySelector("[data-news-rail]");
         if (!rail) return;
@@ -522,7 +530,7 @@ const actions = {
         commit("Marcação concluída · " + entry.type, "Agenda");
     },
     "training-tab"(tab) {
-        if (!["Planos", "Histórico", "Progresso"].includes(tab)) return;
+        if (!["Planos", "Histórico", "Progresso", "Vídeos"].includes(tab)) return;
         filters.trainingTab = tab;
         render();
     },
@@ -1230,6 +1238,7 @@ document.addEventListener("change", (event) => {
 });
 
 dialog.addEventListener("close", () => {
+    dialog.querySelector(".exercise-demo-video")?.pause();
     if (!dialog.open && dialogReturnFocus?.isConnected) dialogReturnFocus.focus({ preventScroll: true });
 });
 

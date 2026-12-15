@@ -344,3 +344,6 @@ dialog[open] { animation: dialog-in 180ms ease-out both; }
     .app-screen.screen-enter > *, .week-progress > span, dialog[open] { animation: none; }
     .app-nav a, .app-nav a svg, .mobile-main .button, .app-shortcuts a { transition: none; }
 }
+
+.exercise-demo-video { display: block; width: 100%; max-height: 55dvh; aspect-ratio: 16 / 9; background: #101914; border-radius: 12px; }
+.video-source { margin-block: 10px; }

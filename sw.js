@@ -1,4 +1,4 @@
-const cacheName = "gymsoftware-public-v5";
+const cacheName = "gymsoftware-public-v6";
 const shell = [
     "./index.html", "./demo.css", "./demo.js", "./data.js", "./views.js",
     "./examples.js", "./workouts.js", "./icon.svg", "./icon-192.png", "./icon-512.png", "./manifest.webmanifest",

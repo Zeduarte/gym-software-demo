@@ -26,8 +26,16 @@ export const exercises = [
     "Agachamento", "Peso morto romeno", "Press de peito", "Remada com halteres", "Prancha", "Leg press",
     "Puxada alta", "Elevação pélvica", "Press de ombros", "Remada no cabo", "Flexão inclinada",
     "Agachamento goblet", "Dead bug", "Ponte de glúteos", "Press com elástico", "Puxada com elástico",
-    "Pull-through no cabo",
+    "Pull-through no cabo", "Supino inclinado com barra",
 ];
+const exerciseVideoBase = "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/";
+export const exerciseVideos = [
+    { exercise: "Agachamento", title: "Agachamento com barra", group: "Pernas", file: "barbell-back-squat" },
+    { exercise: "Leg press", title: "Leg press", group: "Pernas", file: "leg-press" },
+    { exercise: "Press de peito", title: "Supino plano com halteres", group: "Peito", file: "dumbbell-bench-press" },
+    { exercise: "Supino inclinado com barra", title: "Supino inclinado com barra", group: "Peito", file: "incline-bench-press" },
+].map(({ file, ...video }) => ({ ...video, url: exerciseVideoBase + file + ".mp4" }));
+
 export const memberLabel = (member) => member ? member.name + " · Sócio n.º " + member.number : "Sócio";
 export const auditTime = () => new Date().toISOString();
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);

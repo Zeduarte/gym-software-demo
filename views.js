@@ -1,7 +1,8 @@
-import { demoDay, formatDate, memberLabel, money, number, roles, units } from "./data.js";
+import { demoDay, exerciseVideos, formatDate, memberLabel, money, number, roles, units } from "./data.js";
 import { activeWorkout, displayExercise, lastSet, performance, sessionSets, workoutVolume } from "./workouts.js";
 
 const paths = {
+    play: "M8 5l12 7-12 7z",
     dashboard: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
     people: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8",
     door: "M3 21h18 M6 21V4h12v17 M14 12h.01",
@@ -406,6 +407,13 @@ function routineCard(plan, working) {
         button(inProgress ? "Retomar treino" : "Ver treino", "training-open", plan.id, inProgress ? "primary" : "quiet", "right") + '</article>';
 }
 
+function workoutVideos() {
+    return '<div class="split equal">' + ["Pernas", "Peito"].map((group) =>
+        panel(group, exerciseVideos.filter((video) => video.group === group).map((video) =>
+            item(video.title, "Demonstração de execução", button("Ver vídeo", "exercise-video", video.exercise, "quiet", "play"), "training")).join(""))
+    ).join("") + '</div>';
+}
+
 function workoutDetail(ctx, subject, plan, working, canEdit) {
     const isActive = working?.plan === plan.id;
     const entries = sessionSets(ctx.state, isActive ? working : null);
@@ -426,6 +434,7 @@ function workoutDetail(ctx, subject, plan, working, canEdit) {
             '</div>' + (total ? meter(counted, total) : "") + '</section>' : "") +
         '<div class="stack workout-exercises">' + (plan.exercises.length ? plan.exercises.map((exercise, index) => {
             const name = displayExercise(isActive ? working : null, exercise);
+            const video = exerciseVideos.find((entry) => entry.exercise === name);
             const previous = lastSet(ctx.state, subject.id, name, isActive ? working.id : null);
             const logged = entries.filter((entry) => entry.exerciseId === exercise.id).reverse();
             const count = logged.filter((entry) => entry.type !== "Aquecimento").length;
@@ -440,7 +449,8 @@ function workoutDetail(ctx, subject, plan, working, canEdit) {
                 (previous ? '<p class="workout-previous">Última vez · ' + previous.reps + ' rep. × ' + number(previous.load) +
                     ' kg · ' + e(formatDate(previous.date)) + '</p>' : '<p class="workout-previous">Sem registo anterior</p>') +
                 (rows.length ? table(["Série", "Tipo", "Repetições", "Carga", ""], rows) : "") +
-                '<div class="actions">' + (isActive ? button("Registar série", "training-log", key, "primary", "plus") +
+                '<div class="actions">' + (video ? button("Ver execução", "exercise-video", name, "quiet", "play") : "") +
+                (isActive ? button("Registar série", "training-log", key, "primary", "plus") +
                     (exercise.alternative && !logged.length ? button(name === exercise.name ? "Trocar por " + exercise.alternative : "Voltar a " + exercise.name,
                         "training-swap", key) : "") : "") +
                 (canEdit && !isActive ? button("Editar exercício", "training-exercise", key) +
@@ -462,7 +472,7 @@ function training(ctx, memberView = false) {
     const legacy = ctx.state.sets.filter((entry) => entry.member === subject?.id && !entry.session);
     const records = performance(ctx.state, subject?.id);
     const activeTab = ctx.filters.trainingTab;
-    const tabs = ["Planos", "Histórico", "Progresso"].map((tab) =>
+    const tabs = ["Planos", "Histórico", "Progresso", "Vídeos"].map((tab) =>
         '<button class="button secondary" type="button" data-action="training-tab" data-id="' + e(tab) +
         '" aria-pressed="' + (activeTab === tab) + '">' + e(tab) + '</button>').join("");
     const historyRows = history.map((entry) => {
@@ -476,6 +486,7 @@ function training(ctx, memberView = false) {
     const sections = {
         Planos: '<div class="class-grid">' + (plans.map((plan) => routineCard(plan, working)).join("") ||
             empty("Ainda não há planos de treino para este sócio.")) + '</div>',
+        Vídeos: workoutVideos(),
         Histórico: panel("Sessões concluídas", historyRows || empty("Ainda não há sessões concluídas.")) +
             (legacy.length ? '<br>' + panel("Registos anteriores", legacy.map((entry) =>
                 item(entry.exercise, formatDate(entry.date) + " · " + entry.reps + " repetições",
