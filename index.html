@@ -4,8 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f6f8">
-  <meta name="description" content="Demonstração interativa do GymSoftware para gestão, receção e sócios.">
-  <title>GymSoftware | Demonstração</title>
+  <meta name="description" content="Demonstração interativa do Gym Core para gestão, receção e sócios.">
+  <title>Gym Core | Demonstração</title>
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("gymsoftware.theme") || "system";
+        var dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.dataset.theme = "dark";
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">

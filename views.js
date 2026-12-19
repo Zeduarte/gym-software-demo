@@ -1,4 +1,5 @@
 import { demoDay, exerciseVideos, formatDate, memberLabel, money, number, roles, units } from "./data.js";
+import { brandHues } from "./brand.js";
 import { activeWorkout, displayExercise, lastSet, performance, sessionSets, workoutVolume } from "./workouts.js";
 
 const paths = {
@@ -101,7 +102,7 @@ const nav = [
     ]],
     ["Equipa e gestão", [
         ["team", "Equipa e consultas", "people"], ["students", "Alunos", "people"], ["training", "Treino", "training"], ["nutrition", "Nutrição", "nutrition"],
-        ["reports", "Relatórios", "report"], ["settings", "Definições", "settings"],
+        ["reports", "Relatórios", "report"], ["settings", "Definições", "settings"], ["catalog", "Catálogo funcional", "book"],
     ]],
 ];
 
@@ -114,7 +115,7 @@ function navigation(links, route, css) {
         (target === route ? ' aria-current="page"' : '') + '>' + icon(symbol, 16) + '<span>' + name + '</span></a>').join("");
 }
 
-const brand = (route) => '<a class="brand" href="#' + route + '"><img src="./icon.svg" alt="" width="39" height="39"><span><strong>GymSoftware</strong><small>Demonstração interativa</small></span></a>';
+const brand = (route) => '<a class="brand" href="#' + route + '"><svg class="brand-logo" viewBox="0 0 512 512" width="39" height="39" aria-hidden="true"><rect width="512" height="512" rx="108" style="fill:var(--accent)"/><path d="M111 265h69l37-83 58 147 35-64h91" fill="none" stroke="#fff" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Gym Core</strong><small>Demonstração interativa</small></span></a>';
 const unitSelect = (state) => '<label class="field"><span>Unidade</span><select data-control="unit">' +
     options(Object.entries(units).map(([id, unit]) => [id, unit.name]), state.unit) + '</select></label>';
 
@@ -144,12 +145,12 @@ function chart(period) {
     const days = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((day, index) =>
         '<text x="' + x(index) + '" y="180" text-anchor="middle">' + day + '</text>').join("");
     const dots = data.map((value, index) =>
-        '<circle cx="' + x(index) + '" cy="' + y(value) + '" r="4" fill="white" stroke="#0f766e" stroke-width="2"><title>' +
+        '<circle cx="' + x(index) + '" cy="' + y(value) + '" r="4" fill="white" stroke="var(--accent)" stroke-width="2"><title>' +
         value + ' entradas</title></circle>').join("");
     return '<svg class="chart" viewBox="0 0 470 192" role="img" aria-label="Amostra semanal de entradas: ' +
-        data.join(", ") + '"><defs><linearGradient id="chart-fill" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#4c998e" stop-opacity=".55"/><stop offset="1" stop-color="#e6f4f1" stop-opacity=".18"/></linearGradient></defs>' +
+        data.join(", ") + '"><defs><linearGradient id="chart-fill" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop style="stop-color:var(--accent)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--accent-soft)" stop-opacity=".18"/></linearGradient></defs>' +
         grid + '<polygon points="' + x(0) + ',155 ' + points.join(" ") + ' ' + x(6) + ',155" fill="url(#chart-fill)"/>' +
-        '<polyline points="' + points.join(" ") + '" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>' +
+        '<polyline points="' + points.join(" ") + '" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>' +
         dots + days + '</svg><p class="chart-legend">Entradas por dia · amostra de demonstração</p>';
 }
 
@@ -191,7 +192,7 @@ function members(ctx) {
     const members = ctx.local("members").filter((member) =>
         (filters.memberStatus === "Todos" || filters.memberStatus === member.status || (filters.memberStatus === "Em atraso" && ctx.blocked(member.id))) &&
         [member.name, member.email, member.phone, member.number, member.chip, member.plan].some((value) => value.toLocaleLowerCase("pt").includes(filters.member.toLocaleLowerCase("pt"))));
-    return page("Sócios e planos", "Ficha de sócio, estado da adesão e credenciais.", button("Novo sócio", "member-edit", "", "primary", "plus")) +
+    return page("Sócios e planos", "Ficha de sócio, estado da adesão e credenciais.", button("Importar sócios", "member-import", "", "secondary") + button("Novo sócio", "member-edit", "", "primary", "plus")) +
         '<section class="panel"><div class="filters"><input aria-label="Pesquisar sócios" placeholder="Pesquisar nome, número de sócio ou chip…" data-control="member" value="' +
         e(filters.member) + '"><select aria-label="Estado do sócio" data-control="memberStatus">' +
         options(["Todos", "Ativo", "Congelado", "Cancelado", "Em atraso"], filters.memberStatus) + '</select></div>' +
@@ -263,9 +264,9 @@ function agenda(ctx, mobile = false) {
             const registered = session.booked.includes(member);
             const waiting = session.wait.includes(member);
             const action = registered ? "Cancelar reserva" : waiting ? "Sair da lista" : session.booked.length >= session.limit ? "Entrar na lista de espera" : "Reservar";
-            return '<article class="panel class-card"><div class="inline">' + badge(session.cancelled ? "Cancelada" : session.type) +
+            return '<article class="panel class-card"><div class="inline">' + badge(session.cancelled ? "Cancelada" : session.type) + (session.changed && !session.cancelled ? badge("Alterada") : "") +
                 '<strong>' + e(session.time) + '</strong></div><h2>' + e(session.name) + '</h2><p>' + e(session.instructor) + " · " + e(session.room) + '</p>' +
-                meter(session.booked.length, session.limit) + '<small>' + session.booked.length + "/" + session.limit + " lugares · " + session.wait.length + " em espera</small>" +
+                (session.changed && !session.cancelled ? '<p class="hint">Alteração: ' + e(session.changed) + '</p>' : "") + meter(session.booked.length, session.limit) + '<small>' + session.booked.length + "/" + session.limit + " lugares · " + session.wait.length + " em espera</small>" +
                 (session.cancelled ? "" : memberView ? (member ? button(action, "self-book", session.id, "quiet") : "") :
                 '<div class="actions">' + button("Gerir aula", "manage-class", session.id, "quiet") + button("Editar", "class-edit", session.id) + '</div>') + '</article>';
         }).join("") : empty("Sem aulas neste dia. Escolhe outra data.")) + "</div>" +
@@ -537,8 +538,23 @@ function reports(ctx) {
         '<div class="split">' + panel("Afluência de exemplo", chart(ctx.filters.period)) + panel("Registo de atividade", activity(ctx, 15)) + "</div>";
 }
 
+function brandControl(ctx) {
+    const current = ctx.state.settings.brand ?? "blue";
+    return '<div class="theme-choice" role="group" aria-label="Cor principal">' + Object.entries(brandHues).map(([id, [label]]) =>
+        '<button type="button" class="button secondary brand-swatch" data-action="brand" data-id="' + id + '" aria-pressed="' + (current === id) + '">' +
+        '<span class="swatch swatch-' + id + '" aria-hidden="true"></span>' + label + '</button>').join("") + '</div>';
+}
+
+export function themeControl(ctx) {
+    const options = [["light", "Claro"], ["dark", "Escuro"], ["system", "Sistema"]];
+    return '<div class="theme-choice" role="group" aria-label="Tema da aplicação">' + options.map(([value, label]) =>
+        '<button type="button" class="button ' + (ctx.theme === value ? "primary" : "secondary") + '" data-action="theme" data-id="' + value +
+        '" aria-pressed="' + (ctx.theme === value) + '">' + label + '</button>').join("") + '</div>';
+}
+
 function settings(ctx) {
     return page("Definições", "Unidades, funcionamento do leitor e dados da demonstração.") +
+        panel("Aparência", item("Tema", "Claro, escuro ou igual ao sistema do dispositivo.", themeControl(ctx), "settings")) + "<br>" +
         '<div class="split equal">' + panel("Unidades", Object.entries(units).map(([id, unit]) =>
             item(unit.name, unit.description + " · Lotação " + unit.capacity, ctx.state.unit === id ? badge("Selecionada") :
                 button("Mudar unidade", "unit", id), "door")).join("")) +
@@ -551,6 +567,26 @@ function settings(ctx) {
                 button("Repor demonstração", "reset", "", "danger"), "settings")) + "</div>" +
         panel("Integrações representadas", ["Leitor / torniquete", "Débito direto / MB WAY / Multibanco", "Emissor fiscal", "E-mail / notificações"].map((name) =>
             item(name, "Execução local com dados fictícios", badge("Simulada"))).join(""));
+}
+
+const catalogRoutes = ["settings", "crm", "members", "payments", "access", "classes", "team", "app", "training",
+    "nutrition", "campaigns", "shop", "reports", "settings", "settings", "catalog"];
+
+function catalog(ctx) {
+    let sections = ctx.catalog;
+    const query = ctx.filters.catalog.toLocaleLowerCase("pt").trim();
+    if (query) {
+        sections = sections.map((section) => ({ ...section, items: section.items.filter((entry) =>
+            (section.title + " " + entry.title + " " + entry.detail).toLocaleLowerCase("pt").includes(query)) })).filter((section) => section.items.length);
+    }
+    return page("Catálogo funcional", "Consulta os requisitos da pesquisa e abre o módulo demonstrável associado.") +
+        '<div class="callout">O catálogo apresenta o âmbito estudado. As áreas com módulo têm fluxos simulados (estado "Simulado"); as restantes estão ainda "Por simular". Nada aqui está ligado a sistemas reais.</div><br>' +
+        '<div class="catalog-controls"><input aria-label="Pesquisar catálogo" data-control="catalog" placeholder="Pesquisar, por exemplo, lista de espera" value="' +
+        e(ctx.filters.catalog) + '"></div><div class="stack">' +
+        (sections.length ? sections.map((section) => panel(section.title, section.items.map((entry) =>
+            '<details><summary>' + e(entry.title) + '</summary><p>' + e(entry.detail) + '</p></details>').join(""),
+            section.id < 16 ? link("Abrir módulo", catalogRoutes[section.id - 1], "quiet", "right") : "", section.items.length + " requisitos · " + (section.id < 16 ? "Simulado" : "Por simular"))).join("") :
+            empty(ctx.catalog.length ? "Nenhum requisito corresponde à pesquisa." : "A carregar o catálogo funcional…")) + "</div>";
 }
 
 function newsImage(post) {
@@ -636,8 +672,8 @@ function memberWeek(ctx) {
         '"><span style="--progress:' + meterValue + '"></span></div><ol class="week-days">' + bars + '</ol></section>';
 }
 
-function appHero(eyebrow, name, subtitle, actions = "") {
-    return '<section class="banner app-hero"><div><p class="overline">' + e(eyebrow) + '</p><h1>Olá, ' + e(name) +
+function appHero(eyebrow, name, subtitle, actions = "", photo = "ginasio") {
+    return '<section class="banner app-hero hero-' + e(photo) + '"><div><p class="overline">' + e(eyebrow) + '</p><h1>Olá, ' + e(name) +
         '</h1><p>' + e(subtitle) + '</p><div class="actions">' + actions + '</div></div></section>';
 }
 
@@ -669,7 +705,7 @@ function appHome(ctx) {
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
     const due = ctx.scopedDues.find((entry) => entry.member === member?.id && entry.status === "Falhado");
     const active = activeWorkout(state, member?.id);
-    const pass = member ? button("O meu passe", "pass", member.id, "primary", "door") : "";
+    const pass = member ? button("Entrar no ginásio", "pass", member.id, "primary", "door") : "";
     const workout = active ? button("Retomar treino", "app-resume", active.plan, "secondary", "training") :
         link("Ver os meus treinos", "app-training", "secondary", "training");
     return '<div class="app-home">' + appHero(location, name, member ? "Sócio n.º " + member.number : "Bem-vindo ao ginásio", pass + workout) +
@@ -677,6 +713,9 @@ function appHome(ctx) {
         '<section class="app-news-feed" aria-label="Últimas novidades"><h2>Novidades do ginásio</h2>' + newsCards(ctx, false, true) + '</section>' +
         (due ? '<div class="callout warning"><div class="inline"><strong>Quota por regularizar · ' + money(due.value) + "</strong>" +
         button("Regularizar", "pay", due.id, "quiet") + '</div></div>' : "") +
+        (member ? panel("Notificações", (state.notifications ?? []).filter((entry) => entry.member === member.id).slice(0, 4).map((entry) =>
+            item(entry.text, formatDate(entry.time.slice(0, 10)), "", "calendar")).join("") || empty("Sem notificações."),
+            "", "Simuladas") : "") +
         '<div class="split equal app-home-split">' + (member ? memberWeek(ctx) : '') +
         panel("Próxima aula", next ? item(next.name, formatDate(next.date) + " · " + next.time + " · " + next.room, badge("Reservada"), "calendar") :
             empty("Ainda não tens aulas marcadas."), link("Ver agenda", "app-agenda", "quiet", "right")) + '</div></div>';
@@ -689,11 +728,14 @@ function appAccount(ctx) {
         item(state.role === "member" ? memberLabel(profile) : profile.name,
             profile.email + " · " + (profile.phone || "Sem número de telemóvel"), badge(roles[state.role].title), "people") :
         empty("Sem perfil disponível para esta unidade."));
-    if (state.role !== "member") return page("A minha conta", units[state.unit].name, canEdit) + profileCard;
+    const appearance = panel("Aparência", item("Tema", "Claro, escuro ou igual ao sistema.", themeControl(ctx), "settings"));
+    const brand = state.role === "manager" ? panel("Cor da marca", item("Cor principal", "Só a gestão pode alterar. Aplica-se a toda a app e à gestão web.", brandControl(ctx), "settings")) : "";
+    if (state.role !== "member") return page("A minha conta", units[state.unit].name, canEdit) + profileCard + appearance + brand +
+        '<div class="panel padded">' + button("Sair", "logout", "", "secondary") + '</div>';
     const dues = ctx.scopedDues.filter((due) => due.member === member?.id).sort((a, b) => b.date.localeCompare(a.date));
     const accounts = options(ctx.local("members").map((person) => [person.id, memberLabel(person)]), member?.id);
     return page("A minha conta", "Dados pessoais, adesão e pagamentos.", canEdit) +
-        '<div class="stack">' + profileCard +
+        '<div class="stack">' + profileCard + appearance +
         panel("Adesão", member ? item("Plano " + member.plan, units[state.unit].name + " · Sócio n.º " + member.number,
             badge(member.status), "people") : empty("Sem adesão.")) +
         panel("Quotas e documentos", dues.length ? dues.map((due) => item(money(due.value), formatDate(due.date) + " · " + due.method,
@@ -701,7 +743,8 @@ function appAccount(ctx) {
                 button("Regularizar", "pay", due.id, "quiet")) + "</div>", "finance")).join("") : empty("Sem quotas registadas.")) +
         panel("Acesso", member ? item("Passe de entrada", "Credencial " + member.chip, button("Mostrar passe", "pass", member.id, "quiet"), "door") : empty("Sem credencial.")) +
         '<div class="panel padded mobile-member-picker"><label class="inline"><span>Conta de sócio da demo</span>' +
-        '<select data-control="mobileMember" aria-label="Conta de sócio">' + accounts + '</select></label></div></div>';
+        '<select data-control="mobileMember" aria-label="Conta de sócio">' + accounts + '</select></label></div>' +
+        '<div class="panel padded">' + button("Sair", "logout", "", "secondary") + '</div></div>';
 }
 
 function mobileShell(ctx, content) {
@@ -715,7 +758,27 @@ function mobileShell(ctx, content) {
         navigation(professionalNav[state.role] ?? memberNav, route, "app-tab") + '</nav></div>';
 }
 
+function loginScreen(ctx) {
+    const quick = ctx.accounts.filter((account) => ["m1", "m2", "s2", "s3", "s1"].includes(account.id)).map((account) =>
+        '<button type="button" class="button secondary" data-action="demo-login" data-id="' + e(account.id) + '">' +
+        e(account.name.split(" ")[0] + " · " + (account.role === "member" ? "Sócio" : roles[account.role].title)) + '</button>').join("");
+    return '<div class="mobile-shell"><main class="mobile-main login-screen" id="content" tabindex="-1">' +
+        '<div class="login-brand">' + brand("app") + '</div>' +
+        '<section class="panel padded login-card"><p class="overline">Bem-vindo</p><h1>Entrar na app</h1>' +
+        '<p class="hint">Depois de entrares, o telemóvel serve de chip: encosta-o ao leitor e entras no ginásio.</p>' +
+        '<form class="fields" data-form="login" data-id="">' +
+        field("Email", input("email", "mariana@example.test", "email", 'required autocomplete="username" maxlength="120"')) +
+        field("Palavra-passe", input("password", "", "password", 'required autocomplete="current-password" maxlength="80"')) +
+        '<p class="form-error" role="alert"></p><button class="button primary" type="submit">' + icon("door") + 'Entrar</button></form>' +
+        '<p class="hint">Demonstração: a palavra-passe é <strong>' + e(ctx.demoPassword) + '</strong>.</p></section>' +
+        '<section class="panel padded login-card"><h2>Só quero entrar no ginásio</h2><p class="hint">Sem fazer login: mostra o passe do telemóvel e encosta-o ao leitor.</p>' +
+        button("Passar o telemóvel no leitor", "pass", ctx.state.mobileMembers?.[ctx.state.unit] ?? "m1", "primary", "door") + '</section>' +
+        '<section class="login-quick"><h2>Entrada rápida na demo</h2><div class="actions">' + quick + '</div></section>' +
+        '<a href="#overview" class="button quiet login-back">' + icon("dashboard", 15) + 'Gestão web</a></main></div>';
+}
+
 export function view(ctx) {
+    if (ctx.login) return loginScreen(ctx);
     const mobile = {
         app: appHome, "app-agenda": () => agenda(ctx, true),
         "app-training": () => training(ctx, ctx.state.role === "member"),
@@ -725,7 +788,7 @@ export function view(ctx) {
     if (mobile[ctx.route]) return mobileShell(ctx, mobile[ctx.route](ctx));
     const sections = {
         overview, members, access, classes: agenda, payments, crm, campaigns, shop,
-        team, students, training, nutrition, reports, settings, news,
+        team, students, training, nutrition, reports, settings, catalog, news,
     };
     return backoffice(ctx, (sections[ctx.route] ?? overview)(ctx));
 }

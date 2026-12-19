@@ -1,0 +1,1154 @@
+[
+  {
+    "id": 1,
+    "title": "Organização, unidades e modelos de negócio",
+    "items": [
+      {
+        "title": "Entidades e locais",
+        "detail": "gerir organização, marca, entidade legal, unidade, salas e zonas de acesso. Definir a unidade de origem e o local em que cada operação ocorreu."
+      },
+      {
+        "title": "Identidade fiscal por unidade",
+        "detail": "configurar entidade emissora, NIF, moradas, conta do prestador de pagamentos, séries fiscais e centros de custo por instalação onde necessário."
+      },
+      {
+        "title": "Configuração partilhada e local",
+        "detail": "herdar catálogo, políticas e conteúdos comuns, com possibilidade de alterar horários, preços, regras e comunicações por unidade."
+      },
+      {
+        "title": "Circulação entre clubes",
+        "detail": "permitir acesso a toda a rede, a um grupo de clubes ou apenas ao clube de origem. Configurar quotas de visitas e exceções."
+      },
+      {
+        "title": "Catálogos por modalidade",
+        "detail": "gerir ginásio livre, aulas de grupo, Pilates, CrossFit, artes marciais, escola de natação, piscina, padel ou serviços de bem-estar com regras próprias."
+      },
+      {
+        "title": "Propriedade da relação comercial",
+        "detail": "definir que unidade recebe a adesão, quem presta o serviço e onde se contabilizam a receita, os pagamentos e as comissões."
+      },
+      {
+        "title": "Operação central de cadeia",
+        "detail": "publicar campanhas e tabelas de preços para várias unidades, controlar permissões locais e comparar resultados sem cruzar dados de entidades distintas indevidamente."
+      },
+      {
+        "title": "Franquias e royalties",
+        "detail": "configurar direitos da marca, contribuições, informação que cada franqueado pode ver e partilha de receita entre entidades, quando aplicável."
+      },
+      {
+        "title": "Idioma, moeda e calendário",
+        "detail": "português europeu, formatos locais, fuso horário, feriados, mudanças de hora e nome das unidades em comunicações e documentos. Internacionalização como opção."
+      },
+      {
+        "title": "Ativação de módulos",
+        "detail": "separar funcionalidades por contrato, plano ou unidade e permitir ativação gradual com permissões, logs e configuração independente."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "CRM comercial, inscrição e contratos",
+    "items": [
+      {
+        "title": "Captação omnicanal",
+        "detail": "formulários no site, landing pages, balcão, chamadas, QR de campanha, recomendação e integrações autorizadas com anúncios."
+      },
+      {
+        "title": "Identificação da origem",
+        "detail": "guardar origem, campanha, referência, primeira e última interação, unidade pretendida e responsável pelo contacto."
+      },
+      {
+        "title": "Funil de vendas",
+        "detail": "novo contacto, qualificado, visita marcada, visita realizada, proposta, inscrito ou perdido, com motivos de perda."
+      },
+      {
+        "title": "Tarefas e seguimento",
+        "detail": "atribuição por unidade ou vendedor, notas, histórico de chamadas, próximo contacto e controlo de contactos sem resposta."
+      },
+      {
+        "title": "Marcação de visita/experimentação",
+        "detail": "oferecer horários, confirmar presença, enviar lembretes, registar faltas e converter para adesão."
+      },
+      {
+        "title": "Propostas e orçamentos",
+        "detail": "enviar link com plano, descontos, taxa de inscrição, condições, preço total e validade da proposta."
+      },
+      {
+        "title": "Adesão digital",
+        "detail": "escolher unidade e plano, recolher dados necessários, aceitar documentos, pagar e ativar a conta e a primeira credencial."
+      },
+      {
+        "title": "Documentos por versão",
+        "detail": "guardar versão, data e evidência da aceitação ou assinatura. Padronizar o contrato, regulamento, autorizações e declaração aplicável."
+      },
+      {
+        "title": "Formulários condicionais",
+        "detail": "pedir informação por serviço ou atividade, incluir anexo opcional, gerir versões e limitar visibilidade de respostas sensíveis."
+      },
+      {
+        "title": "Agregados e menores",
+        "detail": "distinguir encarregado, titular do contrato, pagador e praticante. Permitir reservas por dependente e autorizações adequadas."
+      },
+      {
+        "title": "Empresas e grupos",
+        "detail": "adesão através de código da empresa, validação de elegibilidade, patrocinador pagador e datas de renovação."
+      },
+      {
+        "title": "Importação de contactos e fichas",
+        "detail": "pré-visualizar mapeamento de colunas, erros, consentimentos, campos vazios e duplicados antes de consolidar."
+      },
+      {
+        "title": "Fusão de duplicados",
+        "detail": "juntar fichas preservando reservas, pagamentos e evidências, com validação quando existem dois contratos ou dois titulares legítimos."
+      },
+      {
+        "title": "Histórico e documentos do sócio",
+        "detail": "plano, unidade, visitas, contactos, faltas, pagamentos, contratos e operações autorizadas, conforme o papel de quem consulta."
+      },
+      {
+        "title": "Recuperação de inscrições",
+        "detail": "retomar formulário abandonado ou pagamento pendente, respeitando a finalidade e as preferências de comunicação."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Planos, quotas, créditos e ciclo contratual",
+    "items": [
+      {
+        "title": "Catálogo de planos",
+        "detail": "mensal, semanal, trimestral, anual e pré-pago. Definir preço, período, compromisso, acesso, classes e benefícios."
+      },
+      {
+        "title": "Planos por restrição",
+        "detail": "horário vazio, horário de pico, dias da semana, unidade, faixa etária elegível, modalidade ou zona do clube."
+      },
+      {
+        "title": "Passes e entradas",
+        "detail": "diária, visitante, experiência, packs, créditos por visita e acesso limitado a uma atividade."
+      },
+      {
+        "title": "Packs de serviços",
+        "detail": "aulas, PT, nutrição ou serviços mistos. Definir prazo, saldo, utilização parcial, regras de consumo e restituição."
+      },
+      {
+        "title": "Renovação",
+        "detail": "automática ou manual, com avisos, opção de cancelamento aplicável e histórico de condições."
+      },
+      {
+        "title": "Adesão a meio do ciclo",
+        "detail": "calcular proporcionalidade ou configurar data de início; explicar ao sócio primeira cobrança e cobrança seguinte."
+      },
+      {
+        "title": "Mudança de plano",
+        "detail": "agendar upgrade ou downgrade, aplicar regras pro rata, alterar acesso e manter histórico da condição anterior."
+      },
+      {
+        "title": "Pausa e congelamento",
+        "detail": "datas, razões, aprovação, limites, cobrança parcial ou suspensão e reativação automática."
+      },
+      {
+        "title": "Cancelamento e pré-aviso",
+        "detail": "pedido, data efetiva, assinatura ou validação necessária, saldo final e motivo, com via de correção."
+      },
+      {
+        "title": "Suspensão e tolerância",
+        "detail": "estados por mora, decisão administrativa ou outra regra aprovada. Definir efeito sobre acesso, aulas futuras, passes e portal."
+      },
+      {
+        "title": "Cupões e preços negociados",
+        "detail": "elegibilidade, acumulabilidade, validade, limites de utilização, desconto temporal e preço por contrato."
+      },
+      {
+        "title": "Contrato familiar e pagador terceiro",
+        "detail": "regras de transferência de créditos, gestão do pagador e mudanças de titular com trilho de auditoria."
+      },
+      {
+        "title": "Extras",
+        "detail": "cacifo, toalhas, estacionamento, área premium, seguro quando comercializado pelo clube e modalidades adicionais."
+      },
+      {
+        "title": "Direitos futuros",
+        "detail": "calcular o que um sócio pode reservar para uma data posterior à renovação, ao fim do pack ou a uma suspensão já agendada."
+      },
+      {
+        "title": "Transferência e histórico",
+        "detail": "transferir unidade de origem, obrigação de pagamento ou titular quando permitido, com reconciliação do saldo."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Pagamentos, cobrança, faturação e contabilidade",
+    "items": [
+      {
+        "title": "Meios presenciais",
+        "detail": "numerário, terminal de cartão externo ou integrado, transferência e outros meios aceites pelo clube."
+      },
+      {
+        "title": "Meios digitais em Portugal",
+        "detail": "MB WAY, referências Multibanco, cartão e débito direto SEPA conforme fornecedor e finalidade."
+      },
+      {
+        "title": "Débito direto",
+        "detail": "recolher mandatos, confirmar ativação, revogar/substituir, planear lotes e tratar rejeições, devoluções e contestações."
+      },
+      {
+        "title": "Cartões guardados via prestador",
+        "detail": "atualizar método, gerir autenticação adicional quando aplicável e conservar identificadores do prestador sem guardar dados completos do cartão."
+      },
+      {
+        "title": "Faturação recorrente",
+        "detail": "gerar valores de forma consistente, aplicar plano, descontos, impostos e alterações com data efetiva."
+      },
+      {
+        "title": "Cobrança em atraso",
+        "detail": "lembretes, novas tentativas com política definida, tolerância de acessos e opção de regularização em autoatendimento."
+      },
+      {
+        "title": "Pagamentos parciais e de terceiros",
+        "detail": "repartir entre meios ou pagadores, ligar a várias dívidas e tratar adiantamentos, crédito ou excedente."
+      },
+      {
+        "title": "Conciliação do prestador",
+        "detail": "comparar transação prevista, recebimento, comissão, transferência bancária, devolução e chargeback."
+      },
+      {
+        "title": "Conciliação manual",
+        "detail": "fila de montantes divergentes, referências expiradas, pagamentos sem identificação e operações de acerto autorizadas."
+      },
+      {
+        "title": "Processamento repetido com segurança",
+        "detail": "tolerar confirmação duplicada ou atrasada, tentativas simultâneas e reprocessamento sem cobrar duas vezes."
+      },
+      {
+        "title": "Devoluções e anulações",
+        "detail": "devolver montante total ou parcial, exigir autorização conforme perfil, ligar operação ao documento e tratar disputa."
+      },
+      {
+        "title": "Faturação certificada",
+        "detail": "configurar emissor, entidade, série, ATCUD, código QR, tipo de documento e disponibilização do PDF ao sócio."
+      },
+      {
+        "title": "Documentos e ligação à AT",
+        "detail": "fatura, recibo, fatura-recibo, nota de crédito e exportações ou comunicação através do fornecedor, conforme cenário."
+      },
+      {
+        "title": "Fila fiscal de exceções",
+        "detail": "recuperar de indisponibilidade, impedir documentos duplicados, detetar discrepâncias de imposto ou dados e registar correções."
+      },
+      {
+        "title": "Abertura e fecho de caixa",
+        "detail": "fundo de caixa, turno, movimentos, contagem, diferença de caixa e validação do responsável."
+      },
+      {
+        "title": "Relatórios financeiros",
+        "detail": "valor faturado, recebido, pendente e devolvido por unidade, contrato, meio e período, com exportação para contabilista."
+      },
+      {
+        "title": "Contas correntes",
+        "detail": "histórico de movimentos por sócio ou empresa, saldo e prova de conciliação de pagamentos, créditos e documentos."
+      },
+      {
+        "title": "Pré-visualização e calendário",
+        "detail": "informar o próximo montante, data, prestações, referências e alterações programadas para reduzir reclamações."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Receção, controlo físico e operação 24/7",
+    "items": [
+      {
+        "title": "Check-in assistido",
+        "detail": "pesquisar sócio, ler cartão ou mostrar QR, identificar estado, unidade, foto autorizada e motivo operacional de recusa."
+      },
+      {
+        "title": "Entrada por credencial",
+        "detail": "RFID/NFC, cartão, chip, QR dinâmico, PIN temporário ou Bluetooth, conforme dispositivo e instalação."
+      },
+      {
+        "title": "Ciclo de credenciais",
+        "detail": "atribuir, perder, substituir, revogar, expirar e registar intervenções. Aplicar política para duplicados e credenciais temporárias."
+      },
+      {
+        "title": "Controladora e atuador",
+        "detail": "integrar leitor, relé, torniquete, fechadura ou porta automática. Distinguir validação da credencial e confirmação física de passagem."
+      },
+      {
+        "title": "Regras de autorização",
+        "detail": "avaliar contrato, quota, tolerância, horário, unidade, zona, capacidade e autorização especial."
+      },
+      {
+        "title": "Acessos por zona",
+        "detail": "portas internas, áreas premium, piscina, cacifos, salas ou estacionamento com políticas e horários distintos."
+      },
+      {
+        "title": "Operação offline",
+        "detail": "guardar localmente apenas os dados necessários, limitar validade e reconciliar eventos após restabelecer a ligação."
+      },
+      {
+        "title": "Fila e deduplicação de passagens",
+        "detail": "tratar leituras seguidas, eventos fora de ordem e reinício sem contaminar presenças ou ocupação."
+      },
+      {
+        "title": "Anti-passback e exceções",
+        "detail": "distinguir entrada de saída, gerir dupla passagem, retorno autorizado, ausência de leitura de saída e alteração manual."
+      },
+      {
+        "title": "Visitas e convidados",
+        "detail": "credencial temporária, anfitrião, identificação adequada e validade. Suportar aulas abertas, prestadores e visitantes."
+      },
+      {
+        "title": "Lotação",
+        "detail": "calcular ocupação por zona, mostrar nível de confiança, corrigir contagens e alertar receção quando aplicável."
+      },
+      {
+        "title": "Intervenção supervisionada",
+        "detail": "abertura manual, justificativa, utilizador, hora, unidade e dados mínimos para auditoria."
+      },
+      {
+        "title": "Monitorização de equipamentos",
+        "detail": "estado da ligação, versão, última sincronização, falhas de energia, intervenção e histórico de manutenção."
+      },
+      {
+        "title": "Continuidade operacional",
+        "detail": "modo degradado, procedimento de bancada, plano de retorno e articulação com instalador para evacuação, saídas de emergência e falhas."
+      },
+      {
+        "title": "Integração com agregadores",
+        "detail": "validar check-in de parceiro, mapear atividade, limitar utilização, evitar dupla presença e confrontar pagamento do parceiro."
+      },
+      {
+        "title": "Separação de registos",
+        "detail": "distinguir histórico de segurança física, presença em aula e métricas comerciais, com retenção e permissões adequadas."
+      },
+      {
+        "title": "Privacidade em tecnologias de identificação",
+        "detail": "avaliar necessidade e alternativa antes de incorporar biometria, foto de reconhecimento ou mecanismos equivalentes."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Aulas, agenda, consultas e recursos",
+    "items": [
+      {
+        "title": "Horário por serviço",
+        "detail": "aulas, PT, consultas, workshops, sessões de recuperação e aluguer de recursos num calendário filtrável."
+      },
+      {
+        "title": "Séries recorrentes",
+        "detail": "criar horários semanais, sazonais e sessões pontuais. Permitir alterar um dia, as ocorrências futuras ou a série inteira."
+      },
+      {
+        "title": "Substituições",
+        "detail": "mudar professor, sala, horário ou capacidade numa sessão, guardar histórico e notificar inscritos."
+      },
+      {
+        "title": "Capacidade por recurso",
+        "detail": "lugares de aula, bikes, reformers, pistas, salas ou equipamento. Vender um lugar ou permitir escolher uma posição específica."
+      },
+      {
+        "title": "Inscrição com elegibilidade",
+        "detail": "validar plano, crédito, pré-requisitos, idade, faixa/modalidade, questionário e janela de marcação."
+      },
+      {
+        "title": "Abertura e fecho de reservas",
+        "detail": "antecedência mínima e máxima, prioridade de plano e bloqueio no fim da janela."
+      },
+      {
+        "title": "Lista de espera",
+        "detail": "promoção automática ou oferta com prazo. Definir prioridade, janela de corte, recusa, falta de saldo e prevenção de dupla reserva."
+      },
+      {
+        "title": "Reserva recorrente e familiar",
+        "detail": "marcar uma sequência ou um lugar recorrente, reservar para dependentes e tratar conflitos."
+      },
+      {
+        "title": "Reservas de convidados e grupos",
+        "detail": "criar convite ou lugar adicional, recolher autorizações e controlar partilha de crédito."
+      },
+      {
+        "title": "Cancelamento e faltas",
+        "detail": "configurar limite, taxa, perda de crédito, isenções e exceções com justificação."
+      },
+      {
+        "title": "Check-in de aula",
+        "detail": "presença via receção, professor, QR ou integração. Distinguir atraso, falta, presença e saída antecipada quando relevante."
+      },
+      {
+        "title": "Abertura de sessão e contingências",
+        "detail": "receber inscrições no balcão, abrir vagas extra autorizadas e impedir ultrapassar capacidade em operações concorrentes."
+      },
+      {
+        "title": "Consultas e PT individuais",
+        "detail": "agenda, disponibilidade, buffer, sequência de sessões, pagamento antecipado, faltas e remarcação."
+      },
+      {
+        "title": "Conflitos de agenda",
+        "detail": "impedir sobreposição de sócio, profissional, sala e equipamento. Contemplar deslocação entre unidades."
+      },
+      {
+        "title": "Sincronização de calendários",
+        "detail": "adicionar marcação ao calendário pessoal, enviar convites e, com integração própria, sincronizar indisponibilidades."
+      },
+      {
+        "title": "Aulas online e híbridas",
+        "detail": "ligação para transmissão, acesso segmentado, lista de presença e disponibilização de gravações quando permitido."
+      },
+      {
+        "title": "Eventos e torneios",
+        "detail": "bilhetes, níveis, equipas, horários e check-in, com controlo de capacidade e cancelamento global."
+      },
+      {
+        "title": "Indicadores de oferta",
+        "detail": "ocupação real por horário, taxa de falta, lista de espera, cancelamentos e procura por horários ainda inexistentes."
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Equipa, papéis, operação interna e gestão",
+    "items": [
+      {
+        "title": "Perfis distintos",
+        "detail": "proprietário, gestor, diretor técnico, receção, professor, PT, nutricionista, contabilista, manutenção, sócio e tutor."
+      },
+      {
+        "title": "Acesso por unidade e carteira",
+        "detail": "atribuir equipa às unidades e limitar profissionais aos clientes, dados e intervenções de que precisam."
+      },
+      {
+        "title": "Delegação e substituição",
+        "detail": "dar acesso temporário a agenda, aula ou carteira e revogar automaticamente quando termina."
+      },
+      {
+        "title": "Identidade forte",
+        "detail": "convites, recuperação, autenticação multifator, suspensão rápida de colaborador e encerramento de sessões."
+      },
+      {
+        "title": "Escalas e assiduidade da equipa",
+        "detail": "turnos, disponibilidade, substituições, horas e registos para validação de gestão."
+      },
+      {
+        "title": "Qualificações e validades",
+        "detail": "registar títulos, tipos de habilitação, documentos, data de validade e alertas de renovação."
+      },
+      {
+        "title": "Remuneração e comissões",
+        "detail": "modelos por sessão, presença, venda, renovação ou percentagem, com estornos e validação antes de exportar."
+      },
+      {
+        "title": "Fecho de remuneração",
+        "detail": "agrupar sessões, substituições, faltas e divergências, aprovar época/período e exportar para processamento."
+      },
+      {
+        "title": "Tarefas e ocorrências",
+        "detail": "listas de abertura/fecho, limpeza, contacto com sócio, manutenção, incidentes e escalonamento."
+      },
+      {
+        "title": "Handover de turno",
+        "detail": "passar pendências e avisos operacionais à equipa seguinte, com atribuição, gravidade e resolução."
+      },
+      {
+        "title": "Aprovações sensíveis",
+        "detail": "reembolso, alteração de preços, acesso fora de regras, exportação em massa e alterações financeiras."
+      },
+      {
+        "title": "Auditoria de ações",
+        "detail": "identificar quem alterou o quê, quando e porquê, com filtros e histórico consultável pelos perfis autorizados."
+      },
+      {
+        "title": "Painel móvel do gestor",
+        "detail": "lotação, problemas de acesso, falhas de cobrança, aulas do dia, equipa e alertas que podem ser tratados."
+      },
+      {
+        "title": "Portal da equipa",
+        "detail": "agenda, clientes, checklist e intervenções rápidas no telemóvel. Backoffice para configuração e análise extensiva."
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "App do sócio, portal web e quiosque",
+    "items": [
+      {
+        "title": "Adesão e recuperação",
+        "detail": "ativar conta a partir da inscrição, escolher clube, recuperar acesso e gerir dispositivos e dados de contacto."
+      },
+      {
+        "title": "Ecrã de início operacional",
+        "detail": "próximo evento, ações urgentes, saldo de créditos, estado da quota e atalho para entrada."
+      },
+      {
+        "title": "Descobrir aulas",
+        "detail": "filtros por unidade, professor, modalidade, data, nível e disponibilidade. Favoritos e calendário pessoal."
+      },
+      {
+        "title": "Marcar e gerir reservas",
+        "detail": "inscrições, lista de espera, confirmação, cancelamento e remarcação, com informação clara sobre taxas e créditos."
+      },
+      {
+        "title": "Credencial móvel",
+        "detail": "QR ou Bluetooth com estados de autorização claros, alternativa de entrada e recuperação de dispositivo substituído."
+      },
+      {
+        "title": "Carteira e quotas",
+        "detail": "comprar plano, renovar, pagar dívida, ver próximo débito, aceder a faturas e gerir o método de pagamento elegível."
+      },
+      {
+        "title": "Autoatendimento contratual",
+        "detail": "consultar contrato, atualizar contactos, pedir pausa ou cancelamento, consultar estado do pedido e guardar comprovativo."
+      },
+      {
+        "title": "Família e dependentes",
+        "detail": "mudar de praticante, reservar por menor, gerir pagador e separar notificações e permissões."
+      },
+      {
+        "title": "Treino e evolução",
+        "detail": "abrir plano, registar execução, consultar histórico, medidas, objetivos e comentários autorizados."
+      },
+      {
+        "title": "Nutrição",
+        "detail": "ver plano alimentar, marcar consulta, diário, alternativas, água e perguntas ao profissional segundo permissões."
+      },
+      {
+        "title": "Notificações",
+        "detail": "push e centro de mensagens para mudanças de aula, lista de espera, falhas no pagamento, respostas e lembretes."
+      },
+      {
+        "title": "Conteúdo do clube",
+        "detail": "avisos, novidades, equipa, contactos, horários e condições de utilização, com conteúdos por unidade."
+      },
+      {
+        "title": "Ajuda e pedidos",
+        "detail": "abrir pedido de suporte, anexar contexto, consultar estado e encaminhar à receção, técnico ou gestor apropriado."
+      },
+      {
+        "title": "Sessão offline",
+        "detail": "dados e treino previamente sincronizados, indicação da última atualização e sincronização pendente. Definir separadamente o que funciona em pagamentos e acesso físico."
+      },
+      {
+        "title": "Acessibilidade",
+        "detail": "leitores de ecrã, texto ampliado, contraste, navegação por teclado na web, linguagem clara e alternativas de interação."
+      },
+      {
+        "title": "Marca e distribuição",
+        "detail": "app única com personalização do clube ou app própria nas lojas quando o modelo cumprir os requisitos de publicação."
+      },
+      {
+        "title": "Quiosque",
+        "detail": "check-in, inscrição, compra de um passe, leitura de QR, termos, impressão ou recibo digital, com o mínimo de informação visível."
+      },
+      {
+        "title": "Portabilidade e encerramento de conta",
+        "detail": "pedir exportação e eliminação, explicar retenções legais e tratar conta associada a várias unidades ou dependentes."
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "Treino, programação, coaching e avaliação física",
+    "items": [
+      {
+        "title": "Biblioteca de exercícios",
+        "detail": "modalidade, músculos, equipamento, nível, instruções, vídeo/foto, direitos de utilização, contraindicações editoriais e alternativas."
+      },
+      {
+        "title": "Editor e modelos",
+        "detail": "exercícios por arrastar, importar, copiar e criar modelos por modalidade, nível, objetivo ou espaço/equipamento disponível."
+      },
+      {
+        "title": "Periodização",
+        "detail": "programas, blocos, semanas, dias, progressão, recuperação, deload, data de início e substituições."
+      },
+      {
+        "title": "Prescrição por série",
+        "detail": "séries, repetições, carga, distância, duração, ritmo, tempo de descanso, cadência, intensidade, RPE, RIR e metas de frequência cardíaca."
+      },
+      {
+        "title": "Estruturas avançadas",
+        "detail": "séries de aquecimento, superséries, circuitos, drop sets, intervalos, AMRAP, EMOM e blocos orientados por tempo ou repetições."
+      },
+      {
+        "title": "Plano individual, grupo ou equipa",
+        "detail": "atribuição a uma pessoa ou grupo e adaptações individuais sem perder o histórico do modelo original."
+      },
+      {
+        "title": "Publicação e revisão",
+        "detail": "rascunho, revisão, publicação, histórico de versões e indicação visível de quando o plano muda."
+      },
+      {
+        "title": "Treino livre e pré-programado",
+        "detail": "iniciar pelos planos ou adicionar exercícios na hora, duplicar treino anterior e gerir favoritos."
+      },
+      {
+        "title": "Registo de execução",
+        "detail": "carga e repetições reais, lado, série falhada, técnica, duração, dor ou esforço quando pertinente e autorizado."
+      },
+      {
+        "title": "Pré-preenchimento e assistência",
+        "detail": "mostrar último treino, histórico, recomendação editável e substituição quando o material está ocupado."
+      },
+      {
+        "title": "Timer e modo de execução",
+        "detail": "descanso por exercício, fim de série, vibração, bloqueio de ecrã e economia de bateria."
+      },
+      {
+        "title": "Offline para treino",
+        "detail": "gravação local, retomar treino interrompido, sincronização idempotente e resolução de conflito entre telemóveis."
+      },
+      {
+        "title": "Análise do progresso",
+        "detail": "recordes, volume, carga, frequência, adesão, e1RM, tendências por exercício e comparação com o programa."
+      },
+      {
+        "title": "Avaliação física e mobilidade",
+        "detail": "testes iniciais e periódicos, objetivos, medições, limitações, validade e protocolos escolhidos pelo profissional."
+      },
+      {
+        "title": "Fotografias de evolução",
+        "detail": "antes/depois com datas, comparador, visibilidade restrita, revogação de partilha e eliminação quando cabível."
+      },
+      {
+        "title": "Feedback de técnica",
+        "detail": "comentário por exercício, vídeo enviado pelo sócio, notas para revisão do treinador e histórico de feedback."
+      },
+      {
+        "title": "Check-ins e hábitos",
+        "detail": "questionários, objetivos definidos com o PT, sono, recuperação, água ou atividade, com recolha mínima e partilha autorizada."
+      },
+      {
+        "title": "Coaching remoto e grupos",
+        "detail": "mensagens, grupos privados, videochamada, entregas semanais, sessões coletivas e revisão."
+      },
+      {
+        "title": "Serviços do PT",
+        "detail": "agenda, packs, capacidade da carteira, vencimento, pagamento, reagendamento, faltas e revisão do plano."
+      },
+      {
+        "title": "Modo desportivo e WOD",
+        "detail": "publicar treino diário, registar tempo, peso, voltas ou repetições e criar classificação por categoria quando autorizada."
+      },
+      {
+        "title": "Equipamento inteligente",
+        "detail": "receber sessões de máquinas, cargas e métricas suportadas, mapear contas e gerir discrepâncias, com integração validada por fabricante."
+      },
+      {
+        "title": "Wearables",
+        "detail": "Apple Watch e outros dispositivos suportados, HealthKit/Health Connect, sincronização por tipo de dado e opção de desvincular."
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Nutrição, consultas, peso e composição corporal",
+    "items": [
+      {
+        "title": "Agenda profissional",
+        "detail": "agendar avaliação inicial, seguimento presencial/remoto, reagendar, gerir packs, lembretes e pagamentos."
+      },
+      {
+        "title": "Anamnese e dados clínicos",
+        "detail": "recolher objetivos, historial relevante, preferências, alergias, intolerâncias, rotina e informação estritamente necessária."
+      },
+      {
+        "title": "Questionários de entrada",
+        "detail": "formulários preenchidos pelo sócio, confirmação pelo profissional, validações e restrição de acesso."
+      },
+      {
+        "title": "Antropometria",
+        "detail": "peso, altura, IMC, perímetros, pregas, medições por segmento e histórico de método e equipamento."
+      },
+      {
+        "title": "Composição corporal",
+        "detail": "massa gorda, massa magra e água corporal, origem da medição e indicação de limitações e comparabilidade."
+      },
+      {
+        "title": "Avaliações especializadas",
+        "detail": "parâmetros clínicos e análises quando cabível, anexo e uso mínimo, com acesso restrito ao profissional autorizado."
+      },
+      {
+        "title": "Metas e evolução de peso",
+        "detail": "tendências, objetivos, filtros e registos informados pelo sócio ou medidos por profissional, com data e proveniência."
+      },
+      {
+        "title": "Objetivos nutricionais",
+        "detail": "metas de energia, macros, micronutrientes, fibra e água definidas e revistas pelo profissional."
+      },
+      {
+        "title": "Base de composição alimentar",
+        "detail": "catálogo por país, versão, unidade e origem. Validar condições de reutilização e rastrear dados de rótulos e alimentos criados."
+      },
+      {
+        "title": "Conversões de porções",
+        "detail": "gramas, medidas caseiras, cru/cozinhado, porção comestível e rendimentos de receita, mantendo a unidade original."
+      },
+      {
+        "title": "Editor de plano",
+        "detail": "refeições, horários, porções, alternativas, opções por dia, refeições fora, preferências e restrições."
+      },
+      {
+        "title": "Equivalentes",
+        "detail": "grupos de substituição por alimento, validação por profissional, quantidades e equivalência adequada à finalidade."
+      },
+      {
+        "title": "Receitas",
+        "detail": "ingrediente, preparação, rendimento, porções, valores nutricionais, alergénios e personalização."
+      },
+      {
+        "title": "Lista de compras",
+        "detail": "consolidar ingredientes, quantidade por dias/porções, alternativas e opção de marcar comprados."
+      },
+      {
+        "title": "Diário alimentar",
+        "detail": "texto, pesquisa, quantidade, favoritos, receitas, fotografias e, se existir fonte adequada, leitura de código de barras."
+      },
+      {
+        "title": "Registo de água e hábitos",
+        "detail": "metas e lembretes configuráveis, com interpretação no contexto clínico escolhido pelo profissional."
+      },
+      {
+        "title": "Revisão do diário",
+        "detail": "dias aderentes, alimentos omitidos, análise por refeição, comentário do profissional e alteração de plano com histórico."
+      },
+      {
+        "title": "Entrega do plano",
+        "detail": "app, PDF ou partilha autorizada, controlo de versões e indicação de qual plano está em vigor."
+      },
+      {
+        "title": "Comunicação reservada",
+        "detail": "envio de perguntas, respostas, ficheiros e limitações de acesso. Avisos de notificação sem informação clínica desnecessária."
+      },
+      {
+        "title": "Encaminhamento e colaboração",
+        "detail": "partilhar apenas os dados autorizados entre profissionais, com controlo por finalidade e registo de acessos."
+      },
+      {
+        "title": "Automação assistida",
+        "detail": "sugerir estrutura de plano, alimentos ou etiquetas para revisão profissional. Atribuir autoria e aprovação ao responsável."
+      },
+      {
+        "title": "Dados e anexos sensíveis",
+        "detail": "segregação de notas e medições, exportação por âmbito, prazos, evidência de acesso e revisão de permissões de ex-colaboradores."
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Campanhas, comunicação, retenção e comunidade",
+    "items": [
+      {
+        "title": "Comunicações operacionais",
+        "detail": "confirmação, alterações de aula, lembrete de sessão, falha de quota, novo documento e interrupção de serviço."
+      },
+      {
+        "title": "Canais próprios",
+        "detail": "e-mail, push, caixa de mensagens e SMS conforme finalidade. WhatsApp através de fornecedor autorizado e regras próprias de canal, se contratado."
+      },
+      {
+        "title": "Preferências de contacto",
+        "detail": "consentimentos e exceções aplicáveis por finalidade, canal e unidade, histórico de origem e saída simples de marketing."
+      },
+      {
+        "title": "Segmentação",
+        "detail": "unidade, plano, atividade, origem, entidade patronal, utilização de aulas e estado de cobrança, respeitando a finalidade de cada dado."
+      },
+      {
+        "title": "Journeys e gatilhos",
+        "detail": "boas-vindas, primeira visita, remarcação de visita, contacto após ausência, expiração de pack, renovação e reativação."
+      },
+      {
+        "title": "Construtor de campanhas",
+        "detail": "modelos, variáveis, remetente, pré-visualização, segmentação, calendário, validação e aprovação antes de enviar."
+      },
+      {
+        "title": "Testes de campanha",
+        "detail": "lista de teste, A/B de mensagem ou oferta, grupo sem envio e medição de compra ou visita adicional."
+      },
+      {
+        "title": "Limites de contacto",
+        "detail": "evitar sobreposição entre unidades e campanhas, respeitar horários e regras de supressão e gerir falhas de entrega."
+      },
+      {
+        "title": "Aniversários, marcos e fidelização",
+        "detail": "vouchers, pontos, recompensas, metas de presença ou prémios por renovação."
+      },
+      {
+        "title": "Indicação de amigos",
+        "detail": "ligação ou código, condições, comunicação antispam, estado da referência, recompensa e reversão em fraude ou devolução."
+      },
+      {
+        "title": "Avaliações e satisfação",
+        "detail": "NPS/inquérito, pedidos de avaliação externa, acompanhamento de comentários e devolução de resposta ao responsável."
+      },
+      {
+        "title": "Alertas de risco de cancelamento",
+        "detail": "inatividade, mudança de ritmo de visitas e cancelamentos repetidos. Explicar gatilho e abrir tarefa de seguimento."
+      },
+      {
+        "title": "Marketing de oferta",
+        "detail": "códigos, campanhas de matrícula, passes de teste, vouchers de presente, planos especiais e condições por unidade."
+      },
+      {
+        "title": "Conteúdo e avisos editoriais",
+        "detail": "calendário de publicação, mural, notícias e envio dirigido por unidade ou modalidade."
+      },
+      {
+        "title": "Comunidade",
+        "detail": "grupos, desafios, rankings opcionais, reações e comentários, com regras, moderação, denúncias e visibilidade configurável."
+      },
+      {
+        "title": "Métricas de campanha",
+        "detail": "entrega, respostas, reservas, visitas, vendas, custo de aquisição e atribuição, sem confundir abertura de mensagens com receita."
+      },
+      {
+        "title": "Exportações e sincronização de marketing",
+        "detail": "ligação a CRM/plataformas consentidas, atualização de exclusões, limites e mapeamento de identificadores."
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Loja, inventário, cacifos e serviços complementares",
+    "items": [
+      {
+        "title": "POS de balcão",
+        "detail": "carrinho, artigo, variação, código de barras, descontos, devoluções e emissão fiscal."
+      },
+      {
+        "title": "Vendas com conta do sócio",
+        "detail": "associar consumo, titular, pagamento imediato ou conta corrente quando permitido, com limites e autorizações."
+      },
+      {
+        "title": "Catálogo e preços",
+        "detail": "bebidas, roupa, equipamento, serviços digitais e taxas, com preço por unidade, packs e IVA aplicável."
+      },
+      {
+        "title": "Stock por unidade",
+        "detail": "entradas, saídas, perdas, inventário, reserva, transferências e alertas de reposição."
+      },
+      {
+        "title": "Compras e fornecedores",
+        "detail": "encomendar, receber, regularizar, associar custo, comparar margens e exportar para contabilidade."
+      },
+      {
+        "title": "E-commerce",
+        "detail": "venda online de produtos, passes, vouchers, workshop ou merchandising, com recolha no clube e política de devolução."
+      },
+      {
+        "title": "Vouchers e cartões-presente",
+        "detail": "emissão e entrega, validade, saldo, utilização parcial, anulação e conciliação."
+      },
+      {
+        "title": "Cacifos",
+        "detail": "aluguer pontual ou recorrente, atribuição por credencial, ocupação e gestão de chaves/aberturas administrativas."
+      },
+      {
+        "title": "Aluguer de equipamento",
+        "detail": "reserva, entrega, depósito, retorno, danos e indisponibilidade para manutenção."
+      },
+      {
+        "title": "Salas e instalações",
+        "detail": "reservas de campos, estúdios, piscinas, sauna, solário, recuperação ou salas multiuso, com blocos de limpeza e capacidade."
+      },
+      {
+        "title": "Serviços parceiros",
+        "detail": "fisioterapia, massagem, avaliação ou venda de refeições via parceiros, com contratos, responsabilidades e separação de dados."
+      },
+      {
+        "title": "Manutenção e ativos",
+        "detail": "inventário de equipamento, inspeções, avarias, manutenção preventiva, histórico e aviso de indisponibilidade refletido nos planos ou reservas."
+      },
+      {
+        "title": "Estacionamento e beneficiários",
+        "detail": "adesão, tempo incluído, validação de entrada, regras de convidados e controlo de dados recolhidos."
+      },
+      {
+        "title": "Distribuição de comodidades",
+        "detail": "cartão de acesso, toalhas, consumíveis e benefícios premium, controlo por plano e cobrança no balcão."
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Relatórios, indicadores e inteligência operacional",
+    "items": [
+      {
+        "title": "Painel diário",
+        "detail": "sócios ativos, ativações, receitas do dia, entradas, aulas, falhas de cobrança, lista de espera e incidentes de acesso."
+      },
+      {
+        "title": "Definição de sócio ativo",
+        "detail": "critérios explícitos por contrato e unidade. Distinguir contrato ativo, pessoa ativa, visita e pagador."
+      },
+      {
+        "title": "Receita e cobranças",
+        "detail": "valor contratado, faturado, recebido, pendente e devolvido, com filtros por unidade, meio e período."
+      },
+      {
+        "title": "Receita recorrente e ARPU",
+        "detail": "normalizar períodos e distinguir receita recorrente de vendas isoladas. Documentar tratamento de IVA e descontos."
+      },
+      {
+        "title": "Retenção e churn",
+        "detail": "novas adesões, congelamentos, cancelamentos voluntários/involuntários, reativações e coortes por adesão."
+      },
+      {
+        "title": "Frequência e ocupação",
+        "detail": "picos por hora, entradas por zona, visitas por sócio, utilização da capacidade e comparação com reservas."
+      },
+      {
+        "title": "Desempenho de aulas",
+        "detail": "adesão, taxa de presença, cancelamento, lista de espera e rentabilidade por professor, sala e modalidade."
+      },
+      {
+        "title": "Desempenho comercial",
+        "detail": "conversão por origem, custo de aquisição, tempo de resposta, visitas à adesão e receita atribuída."
+      },
+      {
+        "title": "Serviços profissionais",
+        "detail": "utilização da agenda de PT e nutricionistas, receita por sessão, renovação de packs e taxa de presença."
+      },
+      {
+        "title": "Equipa e comissões",
+        "detail": "produtividade, sessões, vendas atribuídas, correções, fechos e histórico de aprovação."
+      },
+      {
+        "title": "Stock e POS",
+        "detail": "unidades, vendas, perdas, rotação e margem por artigo, loja e fornecedor."
+      },
+      {
+        "title": "Planeamento e cenários",
+        "detail": "ponto de equilíbrio operacional, previsão de cobranças, crescimento da capacidade e impacto de alterar horários ou preços."
+      },
+      {
+        "title": "Comparação entre clubes",
+        "detail": "normalizar definições, comparar unidades, filtrar entidades e permitir exploração até aos registos autorizados."
+      },
+      {
+        "title": "Exportação e análise externa",
+        "detail": "CSV/Excel, PDF, API ou integração BI, com modelos de relatórios, horários de envio e escopo autorizado."
+      },
+      {
+        "title": "Governança dos números",
+        "detail": "zona horária, período fechado, data do evento e data contabilística, atualização, auditoria e prevenção de dupla contagem."
+      },
+      {
+        "title": "Métricas de produto e suporte",
+        "detail": "adoção da app, ativação, falhas, sincronização, indicadores de instalação e tempos de resolução, com minimização de dados."
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "title": "Integrações, hardware, migração e administração",
+    "items": [
+      {
+        "title": "Identidade e mapeamento de contas",
+        "detail": "uma pessoa em vários sistemas com identificador estável, fusão manual e registo de contas duplicadas."
+      },
+      {
+        "title": "Pagamentos e fiscal",
+        "detail": "prestador português ou internacional, emissão certificada, reconciliação bancária e exportação para contabilista."
+      },
+      {
+        "title": "Acesso físico e IoT",
+        "detail": "portas, leitores, terminais, cacifos, quiosques, impressoras de recibos, scanners e equipamentos específicos."
+      },
+      {
+        "title": "Ecossistema fitness",
+        "detail": "EGYM, Technogym ou outros parceiros contratados, com trocas testadas de identidade, treino e utilização conforme API real."
+      },
+      {
+        "title": "Dados de atividade e medidas",
+        "detail": "HealthKit, Health Connect, relógios e balanças compatíveis, com autorização granular e proveniência."
+      },
+      {
+        "title": "Sites e marketplaces",
+        "detail": "widgets de horário e adesão, páginas públicas e parceiros de benefícios, com sincronização de reservas e regras de comissão."
+      },
+      {
+        "title": "Comunicação e calendário",
+        "detail": "e-mail, SMS, push, calendário, videochamada e helpdesk, com gestão de permissões e templates."
+      },
+      {
+        "title": "API do Gym Core",
+        "detail": "autenticação, escopos por unidade, endpoints de sócio/agenda/pagamentos e documentação versionada de integração."
+      },
+      {
+        "title": "Webhooks",
+        "detail": "assinatura, reentregas, replay autorizado, gestão de falhas e idempotência para eventos de entrada, reserva, quota e documentos."
+      },
+      {
+        "title": "Migração inicial",
+        "detail": "importar fichas, contratos, saldos, visitas, créditos, cartões, agendas, modelos e consentimentos quando legalmente e tecnicamente viável."
+      },
+      {
+        "title": "Ensaio de migração",
+        "detail": "pré-produção, relatório de erros, amostragem, reconciliação e plano de mudança e retorno."
+      },
+      {
+        "title": "Saída de um cliente",
+        "detail": "exportação documentada, anexos autorizados, prazos, acesso final para contabilista e eliminação conforme obrigação."
+      },
+      {
+        "title": "Operação de integrações",
+        "detail": "chaves e permissões por conta, rotação, ambientes de teste, estado dos conectores e fila visível de erro."
+      },
+      {
+        "title": "Conta piloto e demonstração",
+        "detail": "dados sintéticos e configuração isolada para ensaiar vendas, formação e integrações."
+      },
+      {
+        "title": "Compatibilidade e inventário contratual",
+        "detail": "matriz de países, prestadores, equipamentos, versões, planos, disponibilidade de API, custos e suporte."
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "title": "Segurança, privacidade, continuidade e controlo de qualidade",
+    "items": [
+      {
+        "title": "Isolamento entre clientes",
+        "detail": "nenhuma consulta, exportação, operação de plataforma ou evento pode ver dados de outra organização fora de autorização explícita."
+      },
+      {
+        "title": "Controlo por papel, unidade e relação",
+        "detail": "combinar papel e âmbito real. Auditar especialmente ficheiros de nutrição e operações de caixa."
+      },
+      {
+        "title": "Autenticação e sessão",
+        "detail": "MFA para perfis sensíveis, expiração e revogação, recuperação, SSO quando necessário e opções de proteção de quiosque."
+      },
+      {
+        "title": "Leis e contratos de dados",
+        "detail": "documentar papéis de responsável/subcontratante, finalidade, bases legais, subprocessadores, transferências e termos."
+      },
+      {
+        "title": "Categorias especiais",
+        "detail": "avaliar, em contexto, dados de saúde e identificação biométrica. Aplicar medidas e base adequada, com avaliação de impacto quando exigida."
+      },
+      {
+        "title": "Direitos e retenção",
+        "detail": "acesso, retificação, oposição, exportação, eliminação e limitação, contemplando obrigações fiscais e pedidos familiares."
+      },
+      {
+        "title": "Separação de marketing e operações",
+        "detail": "finalidades, registos de consentimento, regras de oposição e explicação de decisões de segmentação."
+      },
+      {
+        "title": "Proteção técnica",
+        "detail": "cifragem, gestão de segredos, controlo de acessos administrativos, renovação de chaves e restrição de anexos."
+      },
+      {
+        "title": "Auditoria e monitorização",
+        "detail": "logs com retenção definida, alertas, métricas e histórico de ações privilegiadas, com pesquisa e acesso restrito."
+      },
+      {
+        "title": "Backups e recuperação",
+        "detail": "cópias, testes de restauro, objetivos de perda e recuperação e procedimentos para unidade sem acesso ao sistema."
+      },
+      {
+        "title": "Concorrência e exatidão",
+        "detail": "garantir que duas reservas para a última vaga, duas cobranças ou duas leituras do mesmo chip têm efeitos coerentes."
+      },
+      {
+        "title": "Incidentes e suporte",
+        "detail": "prioridades, proprietário, prazo, estado, histórico, comunicação ao cliente e procedimento aplicável para incidentes de dados pessoais."
+      },
+      {
+        "title": "Políticas de app",
+        "detail": "autorização de dados dos sistemas móveis, privacidade de loja, acessibilidade, conta e integração de pagamentos conforme tipo de serviço."
+      },
+      {
+        "title": "Regressão e compatibilidade",
+        "detail": "navegadores, Android/iOS, permissões, rede instável, leitor/torniquete, versões de dispositivos e recuperação de sessão."
+      },
+      {
+        "title": "Mudanças de produção",
+        "detail": "controlo de versões, migração de dados verificável, publicação gradual, rollback e alterações programadas."
+      },
+      {
+        "title": "Riscos de IA",
+        "detail": "revisão humana, autoria, limites de utilização dos dados e transparência em recomendações. Tratar prescrição automatizada como ramo que exige avaliação própria."
+      },
+      {
+        "title": "Adesão e livre resolução",
+        "detail": "guardar data, canal, condições aceites, pedido de início do serviço e comprovativo. Configurar a gestão de desistências e devoluções de contratos à distância segundo o enquadramento concreto do serviço."
+      },
+      {
+        "title": "Regulamento, equipa técnica e seguro",
+        "detail": "manter versões dos documentos da instalação e dados vigentes de responsáveis técnicos e coberturas aplicáveis ao modelo do clube. Permitir consulta e alerta de validade pelos perfis de gestão."
+      },
+      {
+        "title": "Reclamações e ocorrências",
+        "detail": "tornar visível o canal oficial aplicável, encaminhar reclamações à gestão e registar incidente, encaminhamento e resolução. Evitar transformar notas da receção em históricos de saúde desnecessários."
+      },
+      {
+        "title": "Comprovativos e inspeção",
+        "detail": "reunir elementos por unidade, datas e responsáveis, com exportação sujeita a autorização e registo de acesso."
+      },
+      {
+        "title": "Confirmação contratual",
+        "detail": "distinguir aceitação registada, assinatura eletrónica e assinatura que o clube determine exigir para um ato específico. Guardar o tipo de evidência e a versão do documento."
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "title": "Extensões por segmento",
+    "items": [
+      {
+        "title": "Boutique e Pilates",
+        "detail": "seleção de reformer ou bike, passes limitados, cancelamento tardio, primeiras aulas, instrutores convidados e campanhas de ocupação."
+      },
+      {
+        "title": "Boxes e CrossFit",
+        "detail": "WOD, níveis prescritos/escalados, equipas, benchmarks e quadro de pontuação no espaço."
+      },
+      {
+        "title": "Artes marciais",
+        "detail": "graduação, cintos, exame, assiduidade mínima, turmas por idade, autorizações de tutor e eventos."
+      },
+      {
+        "title": "Natação",
+        "detail": "pistas, níveis, turmas infantis, épocas letivas, recuperação de aulas, testes e presença do encarregado."
+      },
+      {
+        "title": "Instalações municipais ou universitárias",
+        "detail": "elegibilidade, residentes/estudantes, grelhas específicas, utilização partilhada e circuitos de aprovação."
+      },
+      {
+        "title": "Ginásios de hotel, condomínio ou empresa",
+        "detail": "acesso por hóspede/residente/trabalhador, quotas subsidiadas, visitantes e ligação ao fornecedor de identidade."
+      },
+      {
+        "title": "Rede com acesso 24/7",
+        "detail": "porta segura em modo degradado, alertas de equipamento, comunicação de incidentes e contratos próprios por local."
+      },
+      {
+        "title": "Centro de nutrição e performance",
+        "detail": "equipas multidisciplinares, consentimento por finalidade, medições avançadas e circuito reservado de acompanhamento."
+      },
+      {
+        "title": "Recuperação e wellness",
+        "detail": "cabines, sessões temporizadas, bundles de recuperação, descanso entre reservas e controlo de capacidade."
+      },
+      {
+        "title": "Instalações desportivas com campos",
+        "detail": "slots, reserva em grupo, equipamento, equipa, convite de participantes e regras para chuva ou manutenção."
+      },
+      {
+        "title": "Conteúdo digital",
+        "detail": "biblioteca por adesão, transmissões, compra de cursos, casting e proteção de conteúdos autorizados."
+      },
+      {
+        "title": "Treino imersivo e desafios",
+        "detail": "relógio de sala, quiosque de resultados, competições, níveis, pontos e dispositivos conectados."
+      }
+    ]
+  }
+]

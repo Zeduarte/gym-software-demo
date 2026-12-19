@@ -1,8 +1,8 @@
-const cacheName = "gymsoftware-public-v6";
+const cacheName = "gymsoftware-demo-v22";
 const shell = [
     "./index.html", "./demo.css", "./demo.js", "./data.js", "./views.js",
-    "./examples.js", "./workouts.js", "./icon.svg", "./icon-192.png", "./icon-512.png", "./manifest.webmanifest",
-    "./news-pilates.webp", "./news-strength.webp", "./news-nutrition.webp",
+    "./examples.js", "./brand.js", "./workouts.js", "./catalogo.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./manifest.webmanifest",
+    "./hero-ginasio.png", "./news-pilates.webp", "./news-strength.webp", "./news-nutrition.webp",
 ];
 
 self.addEventListener("install", (event) => {
@@ -12,7 +12,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
     event.waitUntil((async () => {
         for (const name of await caches.keys()) {
-            if (name.startsWith("gymsoftware-public-") && name !== cacheName) {
+            if (name.startsWith("gymsoftware-demo-") && name !== cacheName) {
                 await caches.delete(name);
             }
         }

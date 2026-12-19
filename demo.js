@@ -1,5 +1,6 @@
 import { auditTime, demoDay, docNumber, exerciseVideos, exercises, formatDate, load, memberLabel, money, number, roles, save, seed, setBooking, uid, units } from "./data.js";
 import { allowedMobileRoute, badge, button, e, field, icon, input, moduleLinks, routes, select, view } from "./views.js";
+import { applyBrand, brandHues } from "./brand.js";
 import { activeWorkout, displayExercise, lastSet, seriesTypes, sessionSets, workoutCategories, workoutVolume } from "./workouts.js";
 
 const shell = document.querySelector("#shell");
@@ -9,12 +10,45 @@ const stages = ["Novo", "Visita marcada", "Proposta", "Convertido"];
 const paymentMethods = ["SEPA", "MB WAY", "Multibanco", "Cartão", "Numerário"];
 const plans = ["Livre", "Performance", "Horário reduzido"];
 const meals = ["Pequeno-almoço", "Almoço", "Lanche", "Jantar", "Ceia"];
-const filters = { member: "", memberStatus: "Todos", dueStatus: "Todos", day: demoDay, period: "Últimos 7 dias", coachMember: "", trainingPlan: "", trainingTab: "Planos", student: "", studentSearch: "", restUntil: 0 };
+const filters = { member: "", memberStatus: "Todos", dueStatus: "Todos", day: demoDay, period: "Últimos 7 dias", coachMember: "", catalog: "", trainingPlan: "", trainingTab: "Planos", student: "", studentSearch: "", restUntil: 0 };
+let catalog = [];
 let state = load();
+state.notifications ??= [
+    { id: "n1", unit: "lisboa", member: "m1", time: demoDay + "T08:00:00", text: "A tua quota de 49,00 € falhou. Regulariza para continuares a entrar no ginásio." },
+    { id: "n2", unit: "lisboa", member: "m1", time: demoDay + "T07:30:00", text: "Força Total às 18:30 está confirmada. Bom treino!" },
+];
 let toastTimer;
 let dialogReturnFocus;
 let loggedProfile;
 let lastScreen;
+const sessionKey = "gymsoftware.demo.session";
+const demoPassword = "demo1234";
+const readSession = () => {
+    try { return JSON.parse(sessionStorage.getItem(sessionKey)); } catch { return null; }
+};
+const writeSession = (value) => {
+    try { value ? sessionStorage.setItem(sessionKey, JSON.stringify(value)) : sessionStorage.removeItem(sessionKey); } catch { /* in memory only */ }
+};
+let session = readSession();
+const themeKey = "gymsoftware.theme";
+const readTheme = () => {
+    try { return ["light", "dark", "system"].includes(localStorage.getItem(themeKey)) ? localStorage.getItem(themeKey) : "system"; } catch { return "system"; }
+};
+let theme = readTheme();
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+    const dark = theme === "dark" || (theme === "system" && darkQuery.matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f141a" : "#f5f6f8");
+}
+darkQuery.addEventListener("change", () => { if (theme === "system") applyTheme(); });
+applyTheme();
+const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const demoAccounts = () => [
+    ...state.members.map((person) => ({ email: person.email, role: "member", id: person.id, unit: person.unit, name: person.name })),
+    ...state.staff.filter((person) => person.demoRole).map((person) => ({ email: plain(person.name.split(" ")[0]) + "@example.test",
+        role: person.demoRole, id: person.id, unit: person.unit, name: person.name })),
+];
 
 const local = (collection) => state[collection].filter((entry) => entry.unit === state.unit);
 const lookup = (collection, id) => state[collection].find((item) => item.id === id);
@@ -44,10 +78,19 @@ function context() {
     const roster = assigned ? members.filter((person) => assigned.has(person.id)) : members;
     const subject = roster.find((person) => person.id === filters.coachMember) ??
         (roster.includes(member) ? member : roster[0]);
-    return { state, route, role, filters, member, subject, profile, roster, name: memberName, local, blocked, scopedDues: dues() };
+    return { theme, session, login: route.startsWith("app") && !session, accounts: demoAccounts(), demoPassword, state, route, role, filters, member, subject, profile, roster, name: memberName, local, blocked, scopedDues: dues(), catalog };
+}
+
+let lastBrand;
+function syncBrand() {
+    const name = state.settings?.brand ?? "blue";
+    if (name === lastBrand) return;
+    lastBrand = name;
+    applyBrand(name);
 }
 
 function render(focusMain = false) {
+    syncBrand();
     const active = document.activeElement;
     const control = active?.dataset?.control;
     const range = active instanceof HTMLInputElement ? [active.selectionStart, active.selectionEnd] : [];
@@ -69,7 +112,7 @@ function render(focusMain = false) {
         if (range[0] !== null && range.length) replacement?.setSelectionRange(...range);
     }
     tickRest();
-    document.title = (shell.querySelector("h1")?.textContent ?? "Demonstração") + " | GymSoftware";
+    document.title = (shell.querySelector("h1")?.textContent ?? "Demonstração") + " | Gym Core";
 }
 
 function announce(message) {
@@ -77,6 +120,12 @@ function announce(message) {
     toast.classList.add("visible");
     clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 3800);
+}
+
+function notify(ids, text) {
+    state.notifications ??= [];
+    for (const member of ids) state.notifications.unshift({ id: uid(), unit: state.unit, member, time: auditTime(), text });
+    state.notifications.length = Math.min(state.notifications.length, 60);
 }
 
 function audit(message, type, actor = null) {
@@ -87,7 +136,7 @@ function audit(message, type, actor = null) {
 
 function recordAppLogin() {
     const { route, profile } = context();
-    if (!route.startsWith("app") || !profile) return;
+    if (!route.startsWith("app") || !profile || !session) return;
     const current = state.unit + "/" + state.role + "/" + profile.id;
     if (loggedProfile === current) return;
     loggedProfile = current;
@@ -164,6 +213,7 @@ function scan(chip, selectedId = null) {
         }
     }
     const name = member ? memberLabel(member) : chip;
+    if (member && result === "Recusada") notify([member.id], "Passe recusado: " + reason.toLocaleLowerCase("pt") + ".");
     state.access.unshift({ id: uid(), unit: state.unit, name, member: member?.id, result, reason,
         time: new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) });
     commit(name + " · " + result + " · " + reason, "Acesso");
@@ -301,6 +351,41 @@ function syncNewsRail(rail) {
     group.querySelector('[data-id="1"]').disabled = index >= rail.children.length - 1;
 }
 
+function passCode(text) {
+    const size = 25;
+    let seed = 0;
+    for (const char of text) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;
+    const next = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const finder = (x, y) => x < 7 && y < 7 || x > size - 8 && y < 7 || x < 7 && y > size - 8;
+    const ring = (x, y) => { const d = Math.max(Math.abs(x % (size - 7) - 3), Math.abs(y % (size - 7) - 3)); return d === 3 || d <= 1; };
+    let cells = "";
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const on = finder(x, y) ? ring(x < 7 ? x : x - (size - 7), y < 7 ? y : y - (size - 7)) : next() > .5;
+        if (on) cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+    }
+    return '<svg class="pass-code" viewBox="-2 -2 ' + (size + 4) + " " + (size + 4) + '" role="img" aria-label="Código de entrada demonstrativo" shape-rendering="crispEdges">' +
+        '<rect x="-2" y="-2" width="' + (size + 4) + '" height="' + (size + 4) + '" fill="#fff"/>' + cells + '</svg>';
+}
+
+function signIn(account) {
+    if (!account) throw new Error("Conta não encontrada.");
+    state.unit = account.unit;
+    state.role = account.role;
+    if (account.role === "member") (state.mobileMembers ??= {})[account.unit] = account.id;
+    session = { id: account.id, role: account.role };
+    writeSession(session);
+    filters.student = "";
+    filters.coachMember = "";
+    filters.trainingPlan = "";
+    filters.trainingTab = "Planos";
+    recordAppLogin();
+    save(state);
+    location.hash = "app";
+    render(true);
+}
+
+const importSample = "Nome;NIF;Email;Telemóvel;Plano;Chip;Data de nascimento\nPaulo Mendes;;paulo.mendes@exemplo.pt;913000222;Livre;;02/11/1985\nRita Lopes;;rita.lopes@exemplo.pt;914000333;Performance;;21/07/2004";
+
 const actions = {
     "exercise-video"(name) {
         const video = exerciseVideos.find((entry) => entry.exercise === name);
@@ -359,6 +444,11 @@ const actions = {
     unit: updateUnit,
     day(id) { filters.day = id; render(); },
     "member-edit": memberEdit,
+    "member-import"() {
+        open("Importar sócios", form("member-import", "", '<p class="hint">Cola linhas de um CSV exportado do programa antigo (Nome;NIF;Email;Telemóvel;Plano;Chip;Data de nascimento) ou escolhe o ficheiro. Demonstração: os sócios ficam só neste navegador.</p>' +
+            '<label class="field"><span>Ficheiro CSV</span><input type="file" name="file" accept=".csv,text/csv"></label>' +
+            '<label class="field"><span>Ou cola o conteúdo</span><textarea name="csv" rows="6">' + e(importSample) + '</textarea></label>', "Importar"));
+    },
     scan(id) { scan(scoped("members", id).chip, id); },
     "profile-edit"() {
         const { profile, route } = context();
@@ -392,14 +482,46 @@ const actions = {
     },
     pass(id) {
         const member = scoped("members", id);
-        open("Passe de entrada", '<div class="callout"><strong>' + e(memberLabel(member)) + '</strong><p class="chip">' + e(member.chip) +
-            '</p><p>Código demonstrativo para a receção.</p></div><br>' + button("Simular passagem", "pass-scan", id, "primary", "door"));
+        const inside = state.inside[state.unit].includes(member.id);
+        open(inside ? "Estás dentro do ginásio" : "Entrar no ginásio", '<div class="gate-pass"><p class="overline">' + e(units[state.unit].name) + '</p><strong>' + e(memberLabel(member)) +
+            '</strong>' + (inside ? '<p>' + badge("Dentro") + '</p>' : passCode(member.chip)) + '<p class="chip">' + e(member.chip) + '</p>' +
+            '<p class="hint">' + (inside ? "A tua entrada já está registada. Quando saíres, encosta o telemóvel ao leitor para registares a saída." :
+                "Encosta o telemóvel ao leitor (NFC) ou mostra o QR code. Não precisas de chip. Demonstração: usa os botões para simular.") +
+            '</p></div><br><div class="actions">' + button(inside ? "Registar saída (NFC)" : "Encostar (NFC)", "pass-scan", id + "/NFC", "primary", "door") +
+            button(inside ? "Registar saída (QR)" : "Ler QR code", "pass-scan", id + "/QR", "secondary") + '</div>');
     },
-    "pass-scan"(id) {
+    brand(value) {
+        if (state.role !== "manager" || !Object.hasOwn(brandHues, value)) return;
+        state.settings.brand = value;
+        syncBrand();
+        commit("Cor principal alterada para " + brandHues[value][0].toLocaleLowerCase("pt") + ".", "Definições");
+    },
+    theme(value) {
+        if (!["light", "dark", "system"].includes(value)) return;
+        theme = value;
+        try { localStorage.setItem(themeKey, value); } catch { /* fica só nesta sessão */ }
+        applyTheme();
+        render();
+    },
+    logout() {
+        session = null;
+        writeSession(null);
+        loggedProfile = undefined;
+        if (dialog.open) dialog.close();
+        location.hash = "app";
+        render(true);
+    },
+    "demo-login"(id) {
+        signIn(demoAccounts().find((account) => account.id === id));
+    },
+    "pass-scan"(value) {
+        const [id, method = "NFC"] = value.split("/");
         dialog.close();
         scan(scoped("members", id).chip, id);
         const event = local("access")[0];
-        open("Resultado da passagem", '<div class="entry-result ' + (event.result === "Recusada" ? "blocked" : "") + '"><strong>' + e(event.result + " · " + memberName(id)) + '</strong><p>' + e(event.reason) + '</p></div>');
+        const ok = event.result !== "Recusada";
+        open(!ok ? "Entrada recusada" : event.result === "Saída" ? "Saída registada" : "Porta desbloqueada", '<div class="entry-result ' + (ok ? "" : "blocked") + '"><strong>' +
+            e(event.result + " · " + memberName(id)) + '</strong><p>' + e(event.reason + " · via " + method) + '</p></div>');
     },
     "new-due"() {
         open("Nova quota", form("due", "", selectField("Sócio", "member", memberChoices()) +
@@ -853,6 +975,11 @@ async function encodeNewsImage(file) {
 }
 
 const submissions = {
+    login(_, data) {
+        const account = demoAccounts().find((entry) => entry.email === (data.email ?? "").toLowerCase());
+        if (!account || data.password !== demoPassword) throw new Error("Email ou palavra-passe incorretos.");
+        signIn(account);
+    },
     "app-goal"(id, data) {
         const { member, role, route } = context();
         if (role !== "member" || route !== "app" || member?.id !== id) throw new Error("Esta meta não pertence ao perfil atual.");
@@ -914,6 +1041,28 @@ const submissions = {
         }
         return [memberLabel(member) + (previous ? " · ficha atualizada" : " · inscrição registada"), "Sócios"];
     },
+    async "member-import"(_, data, fields) {
+        const file = fields.get("file");
+        const text = file instanceof File && file.size ? await file.text() : data.csv ?? "";
+        const rows = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => line.split(line.includes(";") ? ";" : ","));
+        if (rows[0]?.[0]?.toLocaleLowerCase("pt").startsWith("nome")) rows.shift();
+        if (!rows.length) throw new Error("Não há linhas para importar.");
+        let added = 0;
+        const skipped = [];
+        for (const [name = "", , email = "", phone = "", plan = "", chip = ""] of rows) {
+            const key = chip.trim().toUpperCase() || "GS-" + (3000 + state.members.length + added);
+            if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) { skipped.push(name.trim() || "linha vazia"); continue; }
+            if (state.members.some((item) => item.chip === key || (item.unit === state.unit && item.email.toLocaleLowerCase("pt") === email.trim().toLocaleLowerCase("pt")))) { skipped.push(name.trim()); continue; }
+            let cleanPhone = "";
+            try { cleanPhone = phoneNumber(phone.trim()); } catch { /* telefone inválido fica vazio */ }
+            const number = String(Math.max(2100, ...state.members.map((member) => Number(member.number))) + 1);
+            write("members", "", { name: name.trim(), email: email.trim(), phone: cleanPhone, number,
+                plan: plans.includes(plan.trim()) ? plan.trim() : "Livre", chip: key, status: "Ativo", unit: state.unit });
+            added++;
+        }
+        if (!added) throw new Error("Nenhum sócio importado. Já existem ou faltam nome e email: " + skipped.join(", "));
+        return [added + " sócios importados" + (skipped.length ? " · ignorados: " + skipped.join(", ") : ""), "Sócios"];
+    },
     access(_, data) {
         scan(required(data.chip));
     },
@@ -954,8 +1103,16 @@ const submissions = {
             (item.instructor === instructor || item.room.toLocaleLowerCase("pt") === room.toLocaleLowerCase("pt")))) {
             throw new Error("Este professor ou esta sala já tem uma aula à mesma hora.");
         }
+        const changes = previous ? [
+            previous.date !== data.date && "passou para " + formatDate(data.date),
+            previous.time !== data.time && "hora: " + previous.time + " → " + data.time,
+            previous.room !== room && "sala: " + room,
+            previous.instructor !== instructor && "substituição: " + instructor + " (em vez de " + previous.instructor + ")",
+        ].filter(Boolean) : [];
         const session = write("classes", id, { name, date: required(data.date), time: required(data.time), instructor, room, limit,
-            type: data.type, unit: state.unit, booked: previous?.booked ?? [], wait: previous?.wait ?? [], present: previous?.present ?? [] });
+            type: data.type, unit: state.unit, booked: previous?.booked ?? [], wait: previous?.wait ?? [], present: previous?.present ?? [],
+            changed: changes.length ? changes.join(" · ") : previous?.changed });
+        if (changes.length) notify(session.booked, name + " foi alterada: " + changes.join("; ") + ".");
         while (session.booked.length < session.limit && session.wait.length) session.booked.push(session.wait.shift());
         filters.day = session.date;
         return [name + " · aula guardada", "Aulas"];
@@ -968,6 +1125,7 @@ const submissions = {
     },
     "class-cancel"(id) {
         const session = scoped("classes", id);
+        notify([...session.booked, ...session.wait], session.name + " de " + formatDate(session.date) + " às " + session.time + " foi cancelada.");
         Object.assign(session, { cancelled: true, booked: [], wait: [], present: [] });
         return [session.name + " · aula cancelada", "Aulas"];
     },
@@ -1022,6 +1180,9 @@ const submissions = {
             (item.member === member.id || item.professional === professional.name))) {
             throw new Error("O sócio ou o profissional já tem uma sessão à mesma hora.");
         }
+        const sameSlot = local("classes").filter((item) => !item.cancelled && item.date === data.date && item.time === data.time);
+        if (sameSlot.some((item) => item.booked.includes(member.id))) throw new Error("O sócio tem uma aula reservada a essa hora.");
+        if (sameSlot.some((item) => item.instructor === professional.name)) throw new Error("O profissional está a dar uma aula a essa hora.");
         write("appointments", "", { member: member.id, type: data.type, professional: professional.name, date: required(data.date),
             time: required(data.time), status: "Marcada", unit: state.unit });
         return ["Marcação confirmada · " + data.type, "Agenda"];
@@ -1105,6 +1266,7 @@ const submissions = {
         filters.member = "";
         filters.memberStatus = "Todos";
         filters.dueStatus = "Todos";
+        filters.catalog = "";
         filters.trainingPlan = "";
         filters.trainingTab = "Planos";
         filters.restUntil = 0;
@@ -1256,6 +1418,13 @@ window.addEventListener("storage", (event) => {
 recordAppLogin();
 render();
 window.setInterval(tickRest, 1000);
+fetch("./catalogo.json").then((response) => response.json()).then((data) => {
+    catalog = data;
+    if (context().route === "catalog") render();
+}).catch(() => {
+    if (context().route === "catalog") announce("O catálogo está indisponível. Recarrega a página para tentar novamente.");
+});
+
 if ("serviceWorker" in navigator && window.isSecureContext) {
     navigator.serviceWorker.register("./sw.js").catch(() => {
         // The demo remains usable online if the browser blocks service workers.
