@@ -424,3 +424,42 @@ dialog[open] { animation: dialog-in 180ms ease-out both; }
         url("./hero-ginasio.png");
 }
 .app-hero h1, .app-hero p { text-shadow: 0 2px 14px #0000004d; }
+
+/* Questionários */
+.choice-field { border: 0; padding: 0; margin: 0; min-width: 0; }
+.choice-field legend { font-size: 12px; font-weight: 680; color: #4a505c; margin-bottom: 6px; padding: 0; }
+.choice-field legend small { font-weight: 500; color: var(--muted); }
+.choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.choice { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; cursor: pointer; background: var(--surface); }
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choice:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--c-1f55b8, #1f55b8); font-weight: 650; }
+.choice:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.question-section { display: grid; gap: 12px; padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
+.question-section:last-of-type { border-bottom: 0; }
+.question-section h3 { margin: 6px 0 0; font-size: 14px; }
+.template-list { display: grid; gap: 8px; }
+.template-option { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+button.template-option { align-items: center; justify-content: space-between; }
+.template-option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.template-option:has(input:disabled) { opacity: .6; cursor: default; }
+.template-option input { margin-top: 3px; }
+.template-option span { display: grid; gap: 2px; }
+.template-option small { color: var(--muted); font-size: 12px; }
+.consent { display: flex; gap: 9px; align-items: flex-start; padding: 11px 13px; border-radius: 12px; background: var(--warning-soft); font-size: 13px; }
+.consent input { margin-top: 3px; }
+.answers { display: grid; gap: 8px; margin: 0; }
+.answers > div { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: #f4f6f8; }
+.answers > div.flagged { background: var(--danger-soft); }
+.answers dt { font-size: 12px; color: var(--muted); }
+.answers dd { margin: 0; font-weight: 600; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.risk-list { margin: 6px 0 0; padding-left: 18px; }
+.dialog-actions { justify-content: flex-end; margin-top: 12px; }
+[data-theme="dark"] .choice-field legend { color: var(--muted); }
+[data-theme="dark"] .choice:has(input:checked) { color: var(--c-8db8ff, #8db8ff); }
+[data-theme="dark"] .answers > div { background: #ffffff0d; }
+[data-theme="dark"] .answers > div.flagged { background: #a61b1b33; }
+[data-theme="dark"] .consent { background: #9a450833; }
+.row-item:has(> .actions) { flex-wrap: wrap; }
+.row-item:has(> .actions) .row-main { flex: 1 1 180px; overflow-wrap: normal; }
+.row-item > .actions { margin-left: auto; justify-content: flex-end; }
+.panel-head:has(> .actions) { flex-wrap: wrap; }

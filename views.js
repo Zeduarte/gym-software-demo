@@ -1,6 +1,7 @@
 import { demoDay, exerciseVideos, formatDate, memberLabel, money, number, roles, units } from "./data.js";
 import { brandHues } from "./brand.js";
 import { activeWorkout, displayExercise, lastSet, performance, sessionSets, workoutVolume } from "./workouts.js";
+import { canSeeAnswers, canSend, fillable, template } from "./questionnaires.js";
 
 const paths = {
     play: "M8 5l12 7-12 7z",
@@ -44,6 +45,7 @@ const statusColors = {
     "Ativo": "success", "Pago": "success", "Entrada": "success", "Saída": "success", "Realizada": "success",
     "Marcada": "accent", "Pendente": "warning", "Em atraso": "warning", "Falhado": "danger", "Recusada": "danger",
     "Cancelada": "danger", "Congelado": "warning", "Enviada (simulação)": "success", "Reembolsado": "accent",
+    "Respondido": "success", "A rever": "danger",
 };
 
 export function badge(value) {
@@ -328,6 +330,92 @@ function team(ctx) {
         panel("Agenda individual", appointments(ctx), "", "Treino pessoal e consultas de nutrição") + "</div>";
 }
 
+// Questionários: campos do formulário, painel da ficha do aluno e lista na app do sócio.
+const sentLabel = (entry) => "Enviado por " + entry.sentBy + " · " + formatDate(entry.sentAt);
+
+function choiceGroup(question, value, kind, choices) {
+    const name = "q-" + question.id;
+    const picked = (choice) => kind === "checkbox" ? (value ?? []).includes(choice) : String(value ?? "") === String(choice);
+    return '<fieldset class="field choice-field"><legend>' + e(question.label) + (question.optional ? ' <small>(opcional)</small>' : '') +
+        '</legend><div class="choice-row">' + choices.map(([choice, label]) =>
+        '<label class="choice"><input type="' + kind + '" name="' + e(name) + '" value="' + e(choice) + '"' +
+        (picked(choice) ? " checked" : "") + (kind === "radio" && !question.optional ? " required" : "") + '><span>' + e(label) + '</span></label>').join("") +
+        '</div>' + (question.type === "scale" ? '<small class="hint">1 = ' + e(question.low) + ' · 5 = ' + e(question.high) + '</small>' : '') + '</fieldset>';
+}
+
+function questionField(question, value) {
+    const name = "q-" + question.id;
+    const label = question.label + (question.unit ? " (" + question.unit + ")" : "") + (question.optional ? " (opcional)" : "");
+    const needed = question.optional ? "" : " required";
+    if (question.type === "yesno") return choiceGroup(question, value, "radio", [["Sim", "Sim"], ["Não", "Não"]]);
+    if (question.type === "scale") return choiceGroup(question, value, "radio", [1, 2, 3, 4, 5].map((step) => [step, step]));
+    if (question.type === "multi") return choiceGroup(question, value, "checkbox", question.options.map((option) => [option, option]));
+    if (question.type === "choice") return field(label, '<select name="' + e(name) + '"' + needed + '><option value="">Escolhe uma opção</option>' +
+        options(question.options, value ?? "") + '</select>');
+    if (question.type === "textarea") return field(label, '<textarea name="' + e(name) + '" maxlength="600" rows="2"' + needed + '>' + e(value ?? "") + '</textarea>');
+    if (question.type === "number") return field(label, input(name, value ?? "", "number",
+        'inputmode="decimal" min="' + question.min + '" max="' + question.max + '" step="' + question.step + '"' + needed));
+    return field(label, input(name, value ?? "", "text", 'maxlength="200"' + needed));
+}
+
+export function questionnaireFields(entry, values = {}) {
+    return entry.sections.map(([title, list]) => '<section class="question-section"><h3>' + e(title) + '</h3>' +
+        list.map((question) => questionField(question, values[question.id])).join("") + '</section>').join("");
+}
+
+function answerText(question, value) {
+    if (value === undefined || value === "" || (Array.isArray(value) && !value.length)) return "Sem resposta";
+    if (Array.isArray(value)) return value.join(", ");
+    if (question.type === "scale") return value + " de 5 (1 = " + question.low + ", 5 = " + question.high + ")";
+    if (question.type === "number") return number(value) + (question.unit ? " " + question.unit : "");
+    return String(value);
+}
+
+export function questionnaireAnswers(entry, record) {
+    return entry.sections.map(([title, list]) => '<section class="question-section"><h3>' + e(title) + '</h3><dl class="answers">' +
+        list.map((question) => {
+            const flagged = question.risk && record.answers[question.id] === question.risk;
+            return '<div' + (flagged ? ' class="flagged"' : '') + '><dt>' + e(question.label) + '</dt><dd>' +
+                e(answerText(question, record.answers[question.id])) + (flagged ? ' ' + badge("A rever") : '') + '</dd></div>';
+        }).join("") + '</dl></section>').join("");
+}
+
+export function memberQuestionnaires(ctx, member) {
+    return (ctx.state.questionnaires ?? []).filter((entry) => entry.member === member?.id && template(entry.template))
+        .sort((a, b) => (b.answeredAt ?? b.sentAt).localeCompare(a.answeredAt ?? a.sentAt));
+}
+
+function riskCallout(ctx, member) {
+    const risks = memberQuestionnaires(ctx, member).filter((entry) => entry.risks?.length && canSeeAnswers(ctx.role, template(entry.template)))
+        .flatMap((entry) => entry.risks);
+    if (!risks.length) return "";
+    return '<div class="callout warning"><strong>Saúde · respostas a rever antes de treinar</strong><ul class="risk-list">' +
+        [...new Set(risks)].map((risk) => '<li>' + e(risk) + '</li>').join("") + '</ul></div><br>';
+}
+
+function questionnairePanel(ctx, member) {
+    const role = ctx.role;
+    const list = memberQuestionnaires(ctx, member).filter((entry) => canSend(role, template(entry.template)));
+    const rows = list.map((entry) => {
+        const model = template(entry.template);
+        const visible = canSeeAnswers(role, model);
+        const done = entry.status === "Respondido";
+        const detail = done ? "Respondido a " + formatDate(entry.answeredAt) + " · " + entry.filledBy : sentLabel(entry);
+        const end = '<div class="actions">' + (done && visible && entry.risks?.length ? badge("A rever") : "") + badge(entry.status) +
+            (done && visible ? button("Ver respostas", "questionnaire-view", entry.id, "quiet") : "") +
+            (!done && fillable(role).includes(model) ? button("Preencher agora", "questionnaire-fill", entry.id, "quiet") : "") + '</div>';
+        return item(model.title, detail, end, "book");
+    }).join("");
+    const actions = '<div class="actions">' + button("Enviar", "questionnaire-send", member.id, "quiet", "plus") +
+        (fillable(role).length ? button("Preencher agora", "questionnaire-new", member.id, "quiet", "book") : "") + '</div>';
+    return panel("Questionários", rows || empty("Ainda não há questionários para este aluno."), actions,
+        role === "manager" ? "As respostas são dados de saúde: só o PT e a nutricionista as veem." : "Anamnese, avaliações e check-ins");
+}
+
+function pendingCount(ctx, member) {
+    return memberQuestionnaires(ctx, member).filter((entry) => entry.status === "Pendente" && canSend(ctx.role, template(entry.template))).length;
+}
+
 function students(ctx) {
     const { roster, filters, state } = ctx;
     const pupil = roster.find((member) => member.id === filters.student);
@@ -335,10 +423,12 @@ function students(ctx) {
         const query = filters.studentSearch.trim().toLocaleLowerCase("pt");
         const matching = roster.filter((member) => [member.name, member.number, member.plan]
             .some((value) => String(value).toLocaleLowerCase("pt").includes(query)));
-        return page(ctx.role === "trainer" ? "Os meus alunos" : "Alunos", "Abre uma ficha para acompanhar treinos, presença e sessões.") +
+        return page(ctx.role === "trainer" ? "Os meus alunos" : "Alunos", "Abre uma ficha para acompanhar treinos, presença, sessões e questionários.",
+            ctx.role === "trainer" ? button("Adicionar aluno", "student-add", "", "primary", "plus") : "") +
             '<section class="panel"><div class="filters"><input aria-label="Pesquisar alunos" placeholder="Nome, número de sócio ou plano" data-control="studentSearch" value="' +
-            e(filters.studentSearch) + '"></div>' + table(["Aluno", "Plano", "Estado", ""], matching.map((member) => [
+            e(filters.studentSearch) + '"></div>' + table(["Aluno", "Plano", "Estado", "Questionários", ""], matching.map((member) => [
                 '<strong>' + e(memberLabel(member)) + '</strong>', e(member.plan), badge(member.status),
+                pendingCount(ctx, member) ? badge(pendingCount(ctx, member) + " por responder") : '<span class="hint">Em dia</span>',
                 button("Abrir ficha", "student-open", member.id, "primary", "right"),
             ]), "Nenhum aluno corresponde à pesquisa.") + '</section>';
     }
@@ -362,7 +452,7 @@ function students(ctx) {
     }).join("");
 
     return page(pupil.name, "Sócio n.º " + pupil.number + " · " + pupil.plan, button("Voltar aos alunos", "student-back") +
-        button("Gerir treinos", "student-training", pupil.id, "primary", "training")) +
+        button("Gerir treinos", "student-training", pupil.id, "primary", "training")) + riskCallout(ctx, pupil) +
         '<div class="metric-grid">' + metric("Planos de treino", plans.length, "Rotinas atuais", "training") +
         metric("Treinos concluídos", sessions.length, sessions[0] ? "Último: " + formatDate(sessions[0].date) : "Sem sessões registadas", "check") +
         metric("Presenças em aulas", classes.filter((entry) => entry.present.includes(pupil.id)).length, "Aulas acompanhadas", "calendar") +
@@ -371,7 +461,7 @@ function students(ctx) {
             badge(pupil.status), "people")) +
         panel("Notas de acompanhamento", notes.map((entry) =>
             item(entry.text, entry.author + " · " + formatDate(entry.date))).join("") || empty("Ainda não há notas."),
-            button("Adicionar nota", "student-note", pupil.id, "quiet", "plus")) + '</div>' +
+            button("Adicionar nota", "student-note", pupil.id, "quiet", "plus")) + '</div>' + questionnairePanel(ctx, pupil) +
         '<div class="split equal">' + panel("Histórico de treino", historyRows || empty("Ainda não há treinos concluídos.")) +
         panel("Evolução por exercício", table(["Exercício", "Melhor carga", "Séries"], results.map((entry) =>
             [e(entry.name), e(number(entry.max) + " kg"), entry.sets]), "Ainda não há séries de trabalho concluídas.")) + '</div>' +
@@ -511,7 +601,8 @@ function nutrition(ctx, memberView = false) {
     const delta = measurements.length > 1 ? last.weight - measurements.at(-1).weight : 0;
     return page("Nutrição", memberView ? "Consulta o plano, regista refeições e acompanha o peso." : "Planos e evolução na área reservada da demonstração.",
         memberView ? button("Registar refeição", "diary", "", "primary", "plus") : button("Adicionar refeição", "meal-edit", "", "primary", "plus")) +
-        (!memberView ? '<div class="filters panel">' + coachSelector(ctx) + '</div><br>' : "") +
+        (!memberView ? '<div class="filters panel">' + coachSelector(ctx) + '</div><br>' +
+            (subject ? riskCallout(ctx, subject) + questionnairePanel(ctx, subject) : "") : "") +
         '<div class="split equal">' + panel("Plano alimentar", meals.length ? meals.map((meal) =>
             item(meal.meal + " · " + meal.food, meal.notes, memberView ? "" : button("Editar", "meal-edit", meal.id), "nutrition")).join("") :
             empty("Sem plano alimentar para este sócio.")) +
@@ -677,6 +768,8 @@ function appHero(eyebrow, name, subtitle, actions = "", photo = "ginasio") {
         '</h1><p>' + e(subtitle) + '</p><div class="actions">' + actions + '</div></div></section>';
 }
 
+const pendingForMember = (ctx) => memberQuestionnaires(ctx, ctx.member).filter((entry) => entry.status === "Pendente");
+
 function appHome(ctx) {
     const { state, member } = ctx;
     const role = roles[state.role];
@@ -711,6 +804,9 @@ function appHome(ctx) {
     return '<div class="app-home">' + appHero(location, name, member ? "Sócio n.º " + member.number : "Bem-vindo ao ginásio", pass + workout) +
         appShortcuts([["app-agenda", "Marcar aula", "calendar"], ["app-training", "Treinos", "training"], ["app-nutrition", "Nutrição", "nutrition"]]) +
         '<section class="app-news-feed" aria-label="Últimas novidades"><h2>Novidades do ginásio</h2>' + newsCards(ctx, false, true) + '</section>' +
+        (pendingForMember(ctx).length ? '<div class="callout"><div class="inline"><strong>' +
+            (pendingForMember(ctx).length === 1 ? "Tens 1 questionário por preencher" : "Tens " + pendingForMember(ctx).length + " questionários por preencher") +
+            '</strong>' + button("Preencher", "questionnaire-fill", pendingForMember(ctx)[0].id, "quiet") + '</div></div>' : "") +
         (due ? '<div class="callout warning"><div class="inline"><strong>Quota por regularizar · ' + money(due.value) + "</strong>" +
         button("Regularizar", "pay", due.id, "quiet") + '</div></div>' : "") +
         (member ? panel("Notificações", (state.notifications ?? []).filter((entry) => entry.member === member.id).slice(0, 4).map((entry) =>
@@ -741,6 +837,12 @@ function appAccount(ctx) {
         panel("Quotas e documentos", dues.length ? dues.map((due) => item(money(due.value), formatDate(due.date) + " · " + due.method,
             '<div class="actions">' + badge(due.status) + (due.document ? button(due.credit ? "Nota de crédito" : "Documento", "document", due.id) :
                 button("Regularizar", "pay", due.id, "quiet")) + "</div>", "finance")).join("") : empty("Sem quotas registadas.")) +
+        panel("Questionários", memberQuestionnaires(ctx, member).map((entry) => {
+            const model = template(entry.template);
+            const done = entry.status === "Respondido";
+            return item(model.title, done ? "Respondido a " + formatDate(entry.answeredAt) : sentLabel(entry), '<div class="actions">' + badge(entry.status) +
+                (done ? button("Ver respostas", "questionnaire-view", entry.id, "quiet") : button("Preencher", "questionnaire-fill", entry.id, "primary")) + '</div>', "book");
+        }).join("") || empty("Não tens questionários."), "", "Pedidos pelo teu PT e pela nutricionista") +
         panel("Acesso", member ? item("Passe de entrada", "Credencial " + member.chip, button("Mostrar passe", "pass", member.id, "quiet"), "door") : empty("Sem credencial.")) +
         '<div class="panel padded mobile-member-picker"><label class="inline"><span>Conta de sócio da demo</span>' +
         '<select data-control="mobileMember" aria-label="Conta de sócio">' + accounts + '</select></label></div>' +

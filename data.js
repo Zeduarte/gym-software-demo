@@ -1,4 +1,5 @@
 import { enrichExamples } from "./examples.js";
+import { addQuestionnaireExamples } from "./questionnaires.js";
 
 export const demoDay = "2026-12-14";
 export const storageKey = "gymsoftware.demo.v1";
@@ -122,13 +123,13 @@ function baseSeed() {
     };
 }
 
-export const seed = () => enrichExamples(baseSeed());
+export const seed = () => addQuestionnaireExamples(enrichExamples(baseSeed()));
 
 export function load() {
     try {
         const saved = JSON.parse(localStorage.getItem(storageKey));
-        if (saved?.version === 2) return saved;
-        if (saved?.version === 1) return enrichExamples(saved);
+        if (saved?.version === 2) return addQuestionnaireExamples(saved);
+        if (saved?.version === 1) return addQuestionnaireExamples(enrichExamples(saved));
     } catch {
         // The demo can run in memory when the browser blocks storage.
     }

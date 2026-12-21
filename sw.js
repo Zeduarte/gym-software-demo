@@ -1,7 +1,7 @@
-const cacheName = "gymsoftware-demo-v22";
+const cacheName = "gymsoftware-demo-v23";
 const shell = [
     "./index.html", "./demo.css", "./demo.js", "./data.js", "./views.js",
-    "./examples.js", "./brand.js", "./workouts.js", "./catalogo.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./manifest.webmanifest",
+    "./examples.js", "./brand.js", "./workouts.js", "./questionnaires.js", "./catalogo.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./manifest.webmanifest",
     "./hero-ginasio.png", "./news-pilates.webp", "./news-strength.webp", "./news-nutrition.webp",
 ];
 

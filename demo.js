@@ -1,5 +1,6 @@
 import { auditTime, demoDay, docNumber, exerciseVideos, exercises, formatDate, load, memberLabel, money, number, roles, save, seed, setBooking, uid, units } from "./data.js";
-import { allowedMobileRoute, badge, button, e, field, icon, input, moduleLinks, routes, select, view } from "./views.js";
+import { allowedMobileRoute, badge, button, e, field, icon, input, moduleLinks, questionnaireAnswers, questionnaireFields, routes, select, view } from "./views.js";
+import { canSeeAnswers, defaults, fillable, readAnswers, sendable, template } from "./questionnaires.js";
 import { applyBrand, brandHues } from "./brand.js";
 import { activeWorkout, displayExercise, lastSet, seriesTypes, sessionSets, workoutCategories, workoutVolume } from "./workouts.js";
 
@@ -72,6 +73,7 @@ function context() {
     const profile = role === "member" ? member : local("staff").find((person) => person.demoRole === role);
     const assigned = role === "trainer" ? new Set([
         ...local("appointments").filter((entry) => entry.type === "Treino pessoal" && entry.professional === profile?.name && entry.status !== "Cancelada").map((entry) => entry.member),
+        ...(state.coaching ?? []).filter((entry) => entry.unit === state.unit && entry.trainer === profile?.name).map((entry) => entry.member),
         ...local("classes").filter((entry) => !entry.cancelled && entry.instructor === profile?.name)
             .flatMap((entry) => [...entry.booked, ...entry.wait, ...entry.present]),
     ]) : null;
@@ -183,7 +185,8 @@ function memberEdit(id, lead) {
         textField("E-mail", "email", member?.email ?? lead?.email, "email") + phoneField(member?.phone) +
         selectField("Plano", "plan", plans, member?.plan) +
         textField("Chip de demonstração", "chip", member?.chip ?? "GS-" + uid().slice(0, 5).toUpperCase()) +
-        selectField("Estado da adesão", "status", ["Ativo", "Congelado", "Cancelado"], member?.status)));
+        selectField("Estado da adesão", "status", ["Ativo", "Congelado", "Cancelado"], member?.status) +
+        (member ? "" : templateChoices("manager", null, defaults.manager))));
 }
 
 function scan(chip, selectedId = null) {
@@ -325,6 +328,62 @@ function rosterMember(id) {
     return requireItem(context().roster.find((member) => member.id === id));
 }
 
+// Questionários de anamnese
+const questionnaireRecord = (id) => requireItem((state.questionnaires ?? []).find((entry) => entry.id === id && entry.unit === state.unit));
+
+function templateChoices(role, member, checked) {
+    const pending = new Set((state.questionnaires ?? []).filter((entry) => entry.member === member?.id && entry.status === "Pendente").map((entry) => entry.template));
+    return '<fieldset class="field choice-field"><legend>Questionários a enviar para a app</legend><div class="template-list">' +
+        sendable(role).map((model) => {
+            const waiting = pending.has(model.id);
+            return '<label class="template-option"><input type="checkbox" name="templates" value="' + e(model.id) + '"' +
+                (waiting ? " disabled" : checked.includes(model.id) ? " checked" : "") + '><span><strong>' + e(model.title) + '</strong><small>' +
+                e(waiting ? "Já está à espera de resposta." : model.summary) + '</small></span></label>';
+        }).join("") + '</div></fieldset>';
+}
+
+function sendQuestionnaires(member, ids, sender, role) {
+    state.questionnaires ??= [];
+    const allowed = sendable(role).map((model) => model.id);
+    const sent = [];
+    for (const id of new Set(ids)) {
+        if (!allowed.includes(id)) continue;
+        if (state.questionnaires.some((entry) => entry.member === member.id && entry.template === id && entry.status === "Pendente")) continue;
+        state.questionnaires.unshift({ id: uid(), unit: state.unit, member: member.id, template: id, status: "Pendente",
+            sentBy: sender, sentAt: today(), answers: {}, risks: [] });
+        sent.push(template(id).title);
+    }
+    if (sent.length) notify([member.id], sent.length === 1 ? "Tens um questionário novo para preencher: " + sent[0] + "." :
+        "Tens " + sent.length + " questionários novos para preencher: " + sent.join(", ") + ".");
+    return sent;
+}
+
+// Garante que quem abre o questionário o pode preencher ou ver.
+function questionnaireAccess(record, mode) {
+    const { role, route, member } = context();
+    const model = requireItem(template(record.template));
+    if (route.startsWith("app") && role === "member") {
+        if (record.member !== member?.id) throw new Error("Este questionário pertence a outro sócio.");
+        if (mode === "fill" && model.filledBy !== "member") throw new Error("Este questionário é preenchido pelo PT.");
+        return { model, member };
+    }
+    const allowed = mode === "view" ? canSeeAnswers(role, model) : fillable(role).includes(model);
+    if (!allowed) throw new Error(mode === "view" ? "As respostas só são visíveis para o PT e a nutricionista." : "Este questionário não é da tua área.");
+    return { model, member: rosterMember(record.member) };
+}
+
+function questionnaireDialog(key, model, member, record) {
+    const { role, route } = context();
+    const memberApp = route.startsWith("app") && role === "member";
+    const consent = state.healthConsent?.[member.id] ? "" :
+        '<label class="consent"><input type="checkbox" name="consent" required><span>' + (memberApp ?
+            "Autorizo o ginásio a guardar estas respostas sobre a minha saúde. Só o meu PT e a nutricionista as podem ver." :
+            "O sócio autorizou o ginásio a guardar estes dados de saúde, visíveis só ao PT e à nutricionista.") + '</span></label>';
+    open(model.title, '<p class="hint">' + e(memberLabel(member)) + (record ? " · enviado por " + e(record.sentBy) : "") + '</p>' +
+        '<p class="hint">' + e(model.summary) + '</p>' + form("questionnaire", key, questionnaireFields(model, record?.answers) + consent,
+            "Guardar respostas"));
+}
+
 function newsIndex(rail) {
     if (rail.scrollLeft > 0 && rail.scrollWidth - rail.clientWidth - rail.scrollLeft <= 2) return rail.children.length - 1;
     const first = rail.children[0]?.offsetLeft ?? 0;
@@ -434,6 +493,51 @@ const actions = {
         const member = rosterMember(id);
         open("Nota de acompanhamento", form("student-note", id,
             '<p class="hint">' + e(memberLabel(member)) + '</p>' + memo("Nota", "text"), "Guardar nota"));
+    },
+    "student-add"() {
+        const { role, roster } = context();
+        if (role !== "trainer") throw new Error("Só o PT pode adicionar alunos à sua lista.");
+        const candidates = local("members").filter((member) => member.status !== "Cancelado" && !roster.includes(member));
+        if (!candidates.length) throw new Error("Todos os sócios desta unidade já são teus alunos.");
+        open("Adicionar aluno", form("student-add", "", '<p class="hint">Escolhe o sócio e os questionários que ele recebe na app.</p>' +
+            selectField("Sócio", "member", candidates.map((member) => [member.id, memberLabel(member)])) +
+            templateChoices(role, null, defaults.trainer), "Adicionar aluno"));
+    },
+    "questionnaire-send"(id) {
+        const { role } = context();
+        const member = rosterMember(id);
+        open("Enviar questionários", form("questionnaire-send", member.id, '<p class="hint">' + e(memberLabel(member)) +
+            ' · recebe um aviso na app e responde no telemóvel.</p>' + templateChoices(role, member, []), "Enviar"));
+    },
+    "questionnaire-new"(id) {
+        const { role } = context();
+        const member = rosterMember(id);
+        const models = fillable(role);
+        if (!models.length) throw new Error("A gestão não preenche questionários de saúde.");
+        open("Preencher agora", '<p class="hint">' + e(memberLabel(member)) + ' · por exemplo numa sessão, com o aluno ao lado.</p>' +
+            '<div class="template-list">' + models.map((model) =>
+                '<button type="button" class="template-option" data-action="questionnaire-start" data-id="' + e(member.id + "/" + model.id) + '">' +
+                '<span><strong>' + e(model.title) + '</strong><small>' + e(model.summary) + '</small></span>' + icon("right", 15) + '</button>').join("") + '</div>');
+    },
+    "questionnaire-start"(key) {
+        const [memberId, templateId] = key.split("/");
+        const member = rosterMember(memberId);
+        const model = requireItem(fillable(context().role).find((entry) => entry.id === templateId));
+        questionnaireDialog("new/" + member.id + "/" + model.id, model, member, null);
+    },
+    "questionnaire-fill"(id) {
+        const record = questionnaireRecord(id);
+        if (record.status !== "Pendente") throw new Error("Este questionário já foi respondido.");
+        const { model, member } = questionnaireAccess(record, "fill");
+        questionnaireDialog(record.id, model, member, record);
+    },
+    "questionnaire-view"(id) {
+        const record = questionnaireRecord(id);
+        const { model, member } = questionnaireAccess(record, "view");
+        open(model.title, '<p class="hint">' + e(memberLabel(member)) + ' · respondido a ' + e(formatDate(record.answeredAt)) +
+            ' por ' + e(record.filledBy) + '</p>' + (record.risks?.length ? '<div class="callout warning">' + record.risks.length +
+            (record.risks.length === 1 ? ' resposta a rever com o aluno.' : ' respostas a rever com o aluno.') + '</div>' : '') +
+            '<div class="answers-view">' + questionnaireAnswers(model, record) + '</div><div class="actions dialog-actions">' + button("Fechar", "dialog-close") + '</div>');
     },
     "dialog-close": () => dialog.close(),
     search: searchDialog,
@@ -947,6 +1051,9 @@ function renameProfessional(previous, next) {
     for (const entry of local("appointments")) {
         if (entry.professional === previous) entry.professional = next;
     }
+    for (const entry of state.coaching ?? []) {
+        if (entry.unit === state.unit && entry.trainer === previous) entry.trainer = next;
+    }
 }
 
 async function encodeNewsImage(file) {
@@ -988,6 +1095,58 @@ const submissions = {
         state.weeklyGoals[id] = Number(data.goal);
         return ["Meta de treino atualizada.", "Treino"];
     },
+    "student-add"(_, data, fields) {
+        const { role, profile } = context();
+        if (role !== "trainer" || !profile) throw new Error("Só o PT pode adicionar alunos à sua lista.");
+        const member = scoped("members", data.member);
+        state.coaching ??= [];
+        if (!state.coaching.some((entry) => entry.unit === state.unit && entry.trainer === profile.name && entry.member === member.id)) {
+            state.coaching.push({ id: uid(), unit: state.unit, trainer: profile.name, member: member.id, since: today() });
+        }
+        const sent = sendQuestionnaires(member, fields.getAll("templates").map(String), profile.name, role);
+        return [memberLabel(member) + " · aluno adicionado" + (sent.length ? " · " + sent.length +
+            (sent.length === 1 ? " questionário enviado" : " questionários enviados") : ""), "Alunos"];
+    },
+    "questionnaire-send"(id, _, fields) {
+        const { role, profile } = context();
+        const member = rosterMember(id);
+        const ids = fields.getAll("templates").map(String);
+        if (!ids.length) throw new Error("Escolhe pelo menos um questionário.");
+        const sent = sendQuestionnaires(member, ids, profile?.name ?? "Gestão", role);
+        if (!sent.length) throw new Error("Esses questionários já estão à espera de resposta.");
+        return [(sent.length === 1 ? sent[0] + " enviado" : sent.length + " questionários enviados") + " · " + memberName(member.id), "Questionários"];
+    },
+    questionnaire(key, data, fields) {
+        const { profile } = context();
+        let record = null;
+        let model;
+        let member;
+        if (key.startsWith("new/")) {
+            const [, memberId, templateId] = key.split("/");
+            member = rosterMember(memberId);
+            model = requireItem(fillable(context().role).find((entry) => entry.id === templateId));
+        } else {
+            record = questionnaireRecord(key);
+            if (record.status !== "Pendente") throw new Error("Este questionário já foi respondido.");
+            ({ model, member } = questionnaireAccess(record, "fill"));
+        }
+        if (!state.healthConsent?.[member.id] && data.consent !== "on") throw new Error("Falta a autorização para guardar dados de saúde.");
+        const { answers, risks } = readAnswers(model, fields);
+        state.healthConsent ??= {};
+        state.healthConsent[member.id] ??= today();
+        const filledBy = profile?.name ?? memberName(member.id);
+        const values = { status: "Respondido", answeredAt: today(), filledBy, answers, risks };
+        if (record) Object.assign(record, values);
+        else {
+            state.questionnaires ??= [];
+            state.questionnaires.unshift({ id: uid(), unit: state.unit, member: member.id, template: model.id,
+                sentBy: filledBy, sentAt: today(), ...values });
+        }
+        if (model.id !== "triagem" && typeof answers.weight === "number") {
+            write("measurements", "", { member: member.id, date: today(), weight: answers.weight, source: model.title });
+        }
+        return [model.title + " · respostas guardadas" + (risks.length ? " · " + risks.length + " a rever" : ""), "Questionários"];
+    },
     "student-note"(id, data) {
         const member = rosterMember(id);
         state.studentNotes ??= [];
@@ -1024,7 +1183,7 @@ const submissions = {
         return [data.status === "Publicado" ? "Novidade publicada · " + title : "Rascunho guardado · " + title, "Novidades"];
     },
 
-    member(id, data) {
+    member(id, data, fields) {
         const previous = id ? scoped("members", id) : null;
         const lead = data.lead ? scoped("leads", data.lead) : null;
         const name = required(data.name);
@@ -1039,7 +1198,9 @@ const submissions = {
             lead.stage = "Convertido";
             lead.member = member.id;
         }
-        return [memberLabel(member) + (previous ? " · ficha atualizada" : " · inscrição registada"), "Sócios"];
+        const sent = previous ? [] : sendQuestionnaires(member, fields.getAll("templates").map(String), "Gestão", "manager");
+        return [memberLabel(member) + (previous ? " · ficha atualizada" : " · inscrição registada") +
+            (sent.length ? " · " + sent.length + (sent.length === 1 ? " questionário enviado" : " questionários enviados") : ""), "Sócios"];
     },
     async "member-import"(_, data, fields) {
         const file = fields.get("file");
